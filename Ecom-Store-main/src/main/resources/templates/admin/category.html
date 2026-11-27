@@ -1,0 +1,280 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base :: layout(~{::section})}">
+
+<section>
+	<div class="container-fluid"
+		style="display: flex; justify-content: center; align-items: flex-start; gap: 30px; padding: 40px; margin-top: 0;">
+
+		<!-- ✅ Category Delete Success -->
+		<th:block th:if="${deletecategorysuccessMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                position: 'top',
+                icon: 'success',
+                title: 'Deleted!',
+                text: '[[${deletecategorysuccessMsg}]]',
+                showConfirmButton: false,
+                timer: 2000,
+                background: '#e8f9f1',
+                color: '#155724',
+                toast: true,
+                showClass: { popup: 'animate__animated animate__fadeInDown' },
+                hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+            });
+        });
+    </script>
+		</th:block>
+
+		<!-- ❌ Category Delete Failed -->
+		<th:block th:if="${deletecategoryerrorMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                position: 'top',
+                icon: 'error',
+                title: 'Oops!',
+                text: '[[${deletecategoryerrorMsg}]]',
+                showConfirmButton: false,
+                timer: 2000,
+                background: '#fdecea',
+                color: '#721c24',
+                toast: true,
+                showClass: { popup: 'animate__animated animate__fadeInDown' },
+                hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+            });
+        });
+    </script>
+		</th:block>
+
+		<!-- ✅ Add Category Success -->
+		<th:block th:if="${addcategorysuccessMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                position: 'top',
+                icon: 'success',
+                title: 'Success!',
+                text: '[[${addcategorysuccessMsg}]]',
+                showConfirmButton: false,
+                timer: 2000,
+                background: '#e8f9f1',
+                color: '#155724',
+                toast: true,
+                showClass: { popup: 'animate__animated animate__fadeInDown' },
+                hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+            });
+        });
+    </script>
+		</th:block>
+
+		<!-- ❌ Add Category Error -->
+		<th:block th:if="${addcategoryerrorMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                position: 'top',
+                icon: 'error',
+                title: 'Failed!',
+                text: '[[${addcategoryerrorMsg}]]',
+                showConfirmButton: false,
+                timer: 2000,
+                background: '#fdecea',
+                color: '#721c24',
+                toast: true,
+                showClass: { popup: 'animate__animated animate__fadeInDown' },
+                hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+            });
+        });
+    </script>
+		</th:block>
+
+	<!-- ✅ edit Category Success -->
+		<th:block th:if="${updatecategorysuccessMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                position: 'top',
+                icon: 'success',
+                title: 'Success!',
+                text: '[[${updatecategorysuccessMsg}]]',
+                showConfirmButton: false,
+                timer: 2000,
+                background: '#e8f9f1',
+                color: '#155724',
+                toast: true,
+                showClass: { popup: 'animate__animated animate__fadeInDown' },
+                hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+            });
+        });
+    </script>
+		</th:block>
+
+		<!-- ❌ edit Category Error -->
+		<th:block th:if="${updatecategoryerrorMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                position: 'top',
+                icon: 'error',
+                title: 'Failed!',
+                text: '[[${updatecategoryerrorMsg}]]',
+                showConfirmButton: false,
+                timer: 2000,
+                background: '#fdecea',
+                color: '#721c24',
+                toast: true,
+                showClass: { popup: 'animate__animated animate__fadeInDown' },
+                hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+            });
+        });
+    </script>
+		</th:block>
+	
+
+		<!-- ✅ Left Add Category Form -->
+		<div class="col-md-3"
+			style="position: sticky; top: 20px; flex: 0 0 30%; background: #fff; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 20px; height: fit-content;">
+
+
+
+			<div
+				style="text-align: center; font-size: 20px; font-weight: 600; color: white; margin-bottom: 20px; background-color: #0D6EFD; padding: 10px; border-radius: 6px;">
+				Add Category</div>
+
+			<form action="/admin/saveCategory" method="post"
+				enctype="multipart/form-data">
+				<div style="margin-bottom: 15px;">
+					<label>Enter Category</label> <input type="text" name="name"
+						required
+						style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
+				</div>
+
+				<div style="margin-bottom: 15px;">
+					<label>Status</label>
+					<div style="margin-top: 5px;">
+						<label><input type="radio" name="active" value="true"
+							checked> Active</label><br> <label><input
+							type="radio" name="active" value="false"> Inactive</label>
+					</div>
+				</div>
+
+				<div style="margin-bottom: 15px;">
+					<label>Upload Image</label> <input type="file" name="file"
+						style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+				</div>
+
+				<button type="submit"
+					style="width: 100%; background-color: #0d6efd; color: white; border: none; border-radius: 6px; padding: 10px;">
+					Save</button>
+			</form>
+		</div>
+
+		<!-- ✅ Right Category Details -->
+		<div class="col-md-8"
+			style="flex: 0 0 60%; background: #fff; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 0; max-height: 90vh; overflow-y: auto;">
+
+			<div
+				style="position: sticky; top: 0; background-color: #0D6EFD; color: white; text-align: center; font-size: 20px; font-weight: 600; padding: 12px; border-radius: 10px 10px 0 0; z-index: 5;">
+				Category Details</div>
+
+			<div style="padding: 20px;">
+				<table
+					style="width: 100%; border-collapse: collapse; text-align: center;">
+					<thead>
+						<tr>
+							<th
+								style="padding: 10px; background-color: #3B3B3B; color: white;">SI
+								No</th>
+							<th
+								style="padding: 10px; background-color: #3B3B3B; color: white;">Category</th>
+							<th
+								style="padding: 10px; background-color: #3B3B3B; color: white;">Image</th>
+							<th
+								style="padding: 10px; background-color: #3B3B3B; color: white;">Status</th>
+							<th
+								style="padding: 10px; background-color: #3B3B3B; color: white;">Action</th>
+						</tr>
+					</thead>
+					<tbody>
+    <tr th:each="cat, c : ${categorys}"
+        style="border-bottom: 1px solid #ddd; transition: background-color 0.3s ease;"
+        onmouseover="this.style.backgroundColor='#f9f9f9';"
+        onmouseout="this.style.backgroundColor='white';">
+
+        <!-- Serial Number -->
+        <td style="padding: 10px; font-weight: 500;">[[${c.count}]]</td>
+
+        <!-- Category Name -->
+        <td style="padding: 10px;">[[${cat.name}]]</td>
+
+        <!-- Category Image -->
+        <td style="padding: 10px;">
+            <img th:src="@{'/img/category_img/' + ${cat.imageName}}"
+                 width="100" height="80"
+                 style="border-radius: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+                        transition: transform 0.25s ease, box-shadow 0.25s ease;"
+                 onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 4px 10px rgba(0,0,0,0.2)';"
+                 onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 2px 6px rgba(0,0,0,0.1)';">
+        </td>
+
+        <!-- Active/Inactive Status -->
+        <td style="padding: 10px; font-weight: 500;">
+            <span th:text="${cat.active} ? 'Active' : 'Inactive'"
+                  th:style="${cat.active} ? 'color:#198754;' : 'color:#dc3545;'"></span>
+        </td>
+
+        <!-- Action Buttons -->
+        <td style="padding: 10px;">
+            <!-- Edit Button -->
+            <a th:href="@{'/admin/edit_category/' + ${cat.id}}"
+               style="display:inline-block; text-decoration:none; background-color:#198754; color:white;
+                      border-radius:5px; padding:5px 12px; transition:transform 0.2s, box-shadow 0.2s;
+                      font-size:14px;"
+               onmouseover="this.style.backgroundColor='#157347'; this.style.transform='scale(1.07)'; this.style.boxShadow='0 4px 10px rgba(0,0,0,0.15)';"
+               onmouseout="this.style.backgroundColor='#198754'; this.style.transform='scale(1)'; this.style.boxShadow='none';">
+                <i class="fa-solid fa-pen-to-square"></i> Edit
+            </a>
+
+            <!-- Delete Button -->
+            <a th:href="@{'/admin/deleteCategory/' + ${cat.id}}"
+               style="display:inline-block; text-decoration:none; background-color:#dc3545; color:white;
+                      border-radius:5px; padding:5px 12px; margin-left:8px;
+                      transition:transform 0.2s, box-shadow 0.2s; font-size:14px;"
+               onmouseover="this.style.backgroundColor='#bb2d3b'; this.style.transform='scale(1.07)'; this.style.boxShadow='0 4px 10px rgba(0,0,0,0.15)';"
+               onmouseout="this.style.backgroundColor='#dc3545'; this.style.transform='scale(1)'; this.style.boxShadow='none';">
+                <i class="fa-solid fa-trash"></i> Delete
+            </a>
+        </td>
+    </tr>
+</tbody>
+
+				</table>
+			</div>
+		</div>
+	</div>
+
+	<!-- ⚡ Inline JS Animation -->
+	<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const msg = document.getElementById("popupMsg");
+    if (msg) {
+        // fade + slide down
+        setTimeout(() => {
+            msg.style.opacity = "1";
+            msg.style.transform = "translateX(-50%) scale(1)";
+        }, 100);
+
+        // stay visible for 3s
+        setTimeout(() => {
+            msg.style.opacity = "0";
+            msg.style.transform = "translateX(-50%) scale(0.9)";
+        }, 3000);
+
+        // remove after fade out
+        setTimeout(() => msg.remove(), 3800);
+    }
+});
+</script>
+</section>
+</html>

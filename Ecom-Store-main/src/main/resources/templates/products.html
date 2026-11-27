@@ -1,0 +1,372 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout(~{::section})}">
+
+<section style="min-height: 100vh; background: linear-gradient(135deg, #e0f7fa, #80deea, #26c6da); backdrop-filter: blur(10px); padding: 20px;">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+          integrity="sha512-pb5JH3PcALwSfbTCiNiTsQddYX+mH2b1z9QaFKiMUZ6xCgNzBLqemThwj8Tq3F/XCkzyJwRnDPBhzL2aAvES9w=="
+          crossorigin="anonymous" referrerpolicy="no-referrer"/>
+
+    <div class="container-fluid">
+        <div class="row">
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"></script>
+
+            <th:block th:if="${wishlistaddedSUCCESS}">
+                <script>
+                    document.addEventListener("DOMContentLoaded", function () {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Wishlist Updated Successfully ❤️',
+                            background: '#fff0f6',
+                            color: '#721c24',
+                            showClass: {popup: 'animate__animated animate__fadeInDown'},
+                            hideClass: {popup: 'animate__animated animate__fadeOutUp'}
+                        });
+                    });
+                </script>
+            </th:block>
+
+            <!-- Sidebar -->
+            <div class="col-md-2">
+                <div id="categoryList"
+                     class="list-group shadow position-sticky"
+                     style="border-radius: 15px; overflow: hidden; max-height: 90vh; top: 80px; margin-top: 20px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15); backdrop-filter: blur(6px);">
+                    <a th:each="category : ${categories}"
+                       th:href="'#cat-' + ${category.id}"
+                       th:text="${category.name}"
+                       class="list-group-item list-group-item-action text-center fw-bold py-3 category-link"
+                       style="border: none; text-transform: uppercase; letter-spacing: 1px;">
+                    </a>
+                </div>
+            </div>
+
+            <!-- Products Section -->
+            <div class="col-md-10">
+                <div id="scrollArea"
+                     class="overflow-auto"
+                     data-bs-spy="scroll"
+                     data-bs-target="#categoryList"
+                     data-bs-offset="80"
+                     tabindex="0"
+                     style="height: 86vh; scroll-behavior: smooth; padding-right: 15px;">
+
+                    <!-- Products by Category -->
+                    <div th:each="category : ${categories}"
+                         th:id="'cat-' + ${category.id}"
+                         class="card shadow-lg border-0 mb-5"
+                         style="border-radius: 20px; background: rgba(0, 150, 136, 0.15); backdrop-filter: blur(10px); border: 1px solid rgba(0, 150, 136, 0.2);">
+                        <div class="card-body">
+                            <p class="fs-3 text-center fw-bold text-dark mb-4"
+                               th:text="${category.name} + ' Products'"></p>
+
+                            <div class="row justify-content-center">
+                                <div class="col-md-3 mt-4"
+                                     th:each="product : ${categoryWiseProducts[category.id].content}">
+                                    <div class="card border-0 shadow h-100 position-relative"
+                                         style="border-radius: 15px; overflow: visible; background: #fff; transition: transform 0.3s ease;">
+
+                                        <img th:src="@{'/img/product_img/' + ${product.image}}"
+                                             class="card-img-top"
+                                             style="height: 180px; object-fit: cover;">
+
+                                        <div class="card-body text-center">
+                                            <h6 class="fw-bold text-dark"
+                                                th:text="${product.title}"
+                                                style="min-height: 44px;"></h6>
+                                            <p class="mb-0">
+                                                <span class="fw-bold text-dark">
+                                                    &#8377; <span th:text="${product.discountPrice}"></span>
+                                                </span><br>
+                                                <small class="text-secondary text-decoration-line-through"
+                                                       th:text="${product.price}"></small>
+                                                <span class="text-success fw-semibold"
+                                                      th:text="' ' + ${product.discount} + '% OFF'"></span>
+                                            </p>
+                                        </div>
+
+                                        <div class="card-footer bg-transparent border-0 text-center pb-3 d-flex justify-content-between align-items-center">
+                                            <!-- Wishlist Icon -->
+                                            <a th:href="@{/user/wishlist/toggle(pid=${product.id})}"
+                                               onclick="event.stopPropagation();" title="Add to Wishlist">
+                                                <i class="fa-solid fa-heart fs-4"
+                                                   th:classappend="${wishlistIds != null and wishlistIds.contains(product.id)} ? 'text-danger' : 'text-secondary'">
+                                                </i>
+                                            </a>
+                                            <!-- View Button -->
+                                            <a th:href="@{/details_products/{id}(id=${product.id})}"
+                                               class="btn btn-info btn-sm px-3 fw-semibold"
+                                               style="border-radius: 8px;">View</a>
+                                            <!-- Add to Cart Button -->
+                                            <a th:if="${user != null}"
+                                               th:href="@{'/user/addCart'(pid=${product.id}, uid=${user.id})}"
+                                               class="btn btn-success btn-sm px-3 fw-semibold add-to-cart-btn"
+                                               data-product-id="${product.id}" style="border-radius: 8px;">Add to Cart</a>
+                                            <a th:if="${user == null}" href="/signin"
+                                               class="btn btn-success btn-sm px-3 fw-semibold"
+                                               style="border-radius: 8px;">Add to Cart</a>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pagination Per Category -->
+                            <nav th:if="${categoryWiseProducts[category.id].totalPages > 1}"
+                                 class="mt-3 text-center">
+                                <ul class="pagination justify-content-center">
+                                    <!-- Previous -->
+                                    <li class="page-item"
+                                        th:classappend="${categoryWiseProducts[category.id].number == 0} ? 'disabled'">
+                                        <a class="page-link px-3 py-2"
+                                           th:href="@{'/products?cat' + ${category.id} + 'Page=' + ${categoryWiseProducts[category.id].number - 1}}">Previous</a>
+                                    </li>
+                                    <!-- Page Numbers -->
+                                    <li class="page-item"
+                                        th:each="i : ${#numbers.sequence(0, categoryWiseProducts[category.id].totalPages - 1)}"
+                                        th:classappend="${categoryWiseProducts[category.id].number == i} ? 'active disabled'">
+                                        <span class="page-link px-3 py-2" th:text="${i + 1}"></span>
+                                    </li>
+                                    <!-- Next -->
+                                    <li class="page-item"
+                                        th:classappend="${categoryWiseProducts[category.id].number + 1 == categoryWiseProducts[category.id].totalPages} ? 'disabled'">
+                                        <a class="page-link px-3 py-2"
+                                           th:href="@{'/products?cat' + ${category.id} + 'Page=' + ${categoryWiseProducts[category.id].number + 1}}">Next</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .rocket-cart {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            z-index: 99999;
+            pointer-events: none;
+            background: url('https://cdn-icons-png.flaticon.com/512/891/891462.png') no-repeat center/contain;
+        }
+
+        /* 🔍 Image Modal Styles */
+        .img-modal {
+            display: none;
+            position: fixed;
+            z-index: 100000;
+            padding-top: 60px;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            overflow: auto;
+            animation: fadeIn 0.4s ease-in-out;
+            cursor: zoom-out;
+        }
+
+        .modal-content {
+            margin: auto;
+            display: block;
+            width: 70%;
+            max-width: 600px;
+            animation: zoomIn 0.4s ease;
+            border-radius: 12px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 25px;
+            right: 40px;
+            color: red;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100001;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.6);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .modal-content {
+                width: 90%;
+            }
+
+            .close-btn {
+                font-size: 32px;
+                top: 15px;
+                right: 25px;
+            }
+        }
+    </style>
+
+    <script>
+(function () {
+    document.addEventListener("DOMContentLoaded", function () {
+        const cartCountEl = document.getElementById("cartCount");
+        const storedProductIds = JSON.parse(sessionStorage.getItem("cartProductIds") || "[]");
+
+        // ✅ Reset frontend count if backend count is 0 (cart was cleared)
+        if (cartCountEl) {
+            const serverCount = parseInt(cartCountEl.textContent || "0");
+            if (serverCount === 0) {
+                sessionStorage.removeItem("cartCount");
+                sessionStorage.removeItem("cartProductIds");
+                cartCountEl.textContent = "0";
+            }
+        }
+
+        // ✅ Merge stored count with server count if higher
+        if (cartCountEl) {
+            const serverCount = parseInt(cartCountEl.textContent || "0");
+            const storedCount = parseInt(sessionStorage.getItem("cartCount") || serverCount || "0");
+            if (storedCount >= serverCount) {
+                cartCountEl.textContent = storedCount;
+            }
+        }
+
+        // ✅ Restore popup after redirect
+        if (sessionStorage.getItem('cartSuccess') === 'true') {
+            sessionStorage.removeItem('cartSuccess');
+            Swal.fire({
+                title: "Added to Cart! 🛒",
+                icon: "success",
+                background: "#e8f9f1",
+                color: "#155724",
+                showClass: { popup: 'animate__animated animate__fadeInDown' },
+                hideClass: { popup: 'animate__animated animate__fadeOutUp' },
+                timer: 2000,
+                toast: true,
+                position: 'top'
+            });
+        }
+
+        // ✅ Add click listeners to Add to Cart buttons
+        document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                const productId = this.getAttribute("data-product-id");
+                const href = this.getAttribute("href");
+                e.preventDefault();
+
+                // ✅ Only increment count if product is not already added
+                if (!storedProductIds.includes(productId)) {
+                    incrementCartCount();
+                    storedProductIds.push(productId);
+                    sessionStorage.setItem("cartProductIds", JSON.stringify(storedProductIds));
+                }
+
+                // 🛒 Run rocket animation
+                runAnimation(this, href);
+            });
+        });
+    });
+
+    // 🎯 Increment cart count visually and store it in sessionStorage
+    function incrementCartCount() {
+        const cartCountEl = document.getElementById("cartCount");
+        if (cartCountEl) {
+            const current = parseInt(cartCountEl.textContent || "0");
+            const newCount = current + 1;
+            cartCountEl.textContent = newCount;
+            sessionStorage.setItem("cartCount", newCount);
+            cartCountEl.style.animation = "popIn 0.4s ease";
+            setTimeout(() => (cartCountEl.style.animation = ""), 500);
+        }
+    }
+
+    // 🚀 Rocket animation and backend call
+    function runAnimation(btn, href) {
+        const rocket = document.createElement('div');
+        rocket.classList.add('rocket-cart');
+        document.body.appendChild(rocket);
+
+        const btnRect = btn.getBoundingClientRect();
+        const cartIcon = document.getElementById("cartIcon");
+        const cartRect = cartIcon.getBoundingClientRect();
+
+        rocket.style.left = `${btnRect.left}px`;
+        rocket.style.top = `${btnRect.top}px`;
+
+        rocket.animate([
+            { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+            { transform: `translate(${cartRect.left - btnRect.left}px, ${cartRect.top - btnRect.top}px) scale(1.3)`, opacity: 1 }
+        ], {
+            duration: 1200,
+            easing: 'cubic-bezier(.25,.9,.3,1)',
+            fill: 'forwards'
+        });
+
+        // ✅ Backend call using fetch
+        fetch(href)
+            .then(response => {
+                if (!response.ok) throw new Error("Network error while adding to cart");
+                console.log("✅ Item added to cart on server");
+            })
+            .catch(err => console.error(err));
+
+        // ✅ After rocket flies, reload to show popup
+        setTimeout(() => {
+            rocket.remove();
+            sessionStorage.setItem('cartSuccess', 'true');
+            window.location.href = window.location.href;
+        }, 1300);
+    }
+})();
+</script>
+<!-- 🧠 Image Zoom Logic -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const modal = document.getElementById("imageModal");
+            const modalImg = document.getElementById("modalImg");
+            const closeBtn = document.querySelector(".close-btn");
+
+            document.querySelectorAll(".card-img-top").forEach(img => {
+                img.addEventListener("click", function () {
+                    modal.style.display = "block";
+                    modalImg.src = this.src;
+                });
+            });
+
+            closeBtn.onclick = function () {
+                modal.style.display = "none";
+            }
+
+            modal.onclick = function (e) {
+                if (e.target === modal || e.target === modalImg) {
+                    modal.style.display = "none";
+                }
+            }
+        });
+    </script>
+
+
+
+    <!-- 🔍 Image Zoom Modal -->
+    <div id="imageModal" class="img-modal">
+        <span class="close-btn">&times;</span>
+        <img class="modal-content" id="modalImg">
+    </div>
+</section>
+
+</html>

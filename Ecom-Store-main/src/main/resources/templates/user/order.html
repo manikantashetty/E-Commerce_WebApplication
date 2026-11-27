@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base :: layout(~{::section})}">
+
+<section
+	style="min-height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden;">
+
+	<!-- 🌈 SweetAlert2 for Loading Popup -->
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<link rel="stylesheet"
+		href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+	<style>
+	/* ===================== ✨ Flip Checkout UI ===================== */
+	.checkout-container {
+		width: 60%;
+		max-width: 500px;
+		perspective: 1200px;
+		position: relative;
+	}
+
+	.flip-card {
+		width: 100%;
+		height: 620px;
+		position: relative;
+		transform-style: preserve-3d;
+		transition: transform 1s ease-in-out;
+	}
+
+	.flip-card.flipped {
+		transform: rotateY(180deg);
+	}
+
+	.card-side {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		backface-visibility: hidden;
+		border-radius: 20px;
+		box-shadow: 0 20px 70px rgba(0, 0, 0, 0.2);
+		background: white;
+		padding: 40px;
+	}
+
+	.front,
+	.back {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+
+	.back {
+		transform: rotateY(180deg);
+	}
+
+	.switch-btn {
+		position: absolute;
+		top: 20px;
+		right: 25px;
+		background: linear-gradient(135deg, #00c6ff, #0072ff);
+		color: white;
+		border: none;
+		border-radius: 50%;
+		width: 45px;
+		height: 45px;
+		cursor: pointer;
+		font-size: 1.4rem;
+		box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+		transition: all 0.3s ease;
+		z-index: 5;
+	}
+
+	.switch-btn:hover {
+		transform: rotate(180deg) scale(1.1);
+	}
+
+	input,
+	select {
+		border-radius: 10px !important;
+		padding: 12px !important;
+		box-shadow: none !important;
+		border: 1px solid #ddd !important;
+	}
+
+	button.place-btn {
+		background: linear-gradient(135deg, #00c6ff, #0072ff);
+		border: none;
+		color: white;
+		font-weight: bold;
+		padding: 12px;
+		border-radius: 10px;
+		width: 100%;
+		box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+		transition: all 0.3s ease;
+	}
+
+	button.place-btn:hover {
+		transform: scale(1.05);
+		box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+	}
+
+	h3 {
+		text-align: center;
+		font-weight: 700;
+		margin-bottom: 25px;
+		color: #0072ff;
+	}
+
+	/* ===================== 🌫️ Popup Styles ===================== */
+	.popup-overlay {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.3);
+		backdrop-filter: blur(10px);
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		z-index: 9999;
+		opacity: 0;
+		animation: fadeInSlow 1.5s ease forwards;
+	}
+
+	.popup-card {
+		background: white;
+		padding: 35px 50px;
+		border-radius: 20px;
+		box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+		text-align: center;
+		transform: scale(0.7);
+		animation: popupZoomSlow 1.2s ease forwards;
+		position: relative;
+	}
+
+	.popup-card i {
+		font-size: 3rem;
+		margin-bottom: 15px;
+	}
+
+	.popup-card.success i {
+		color: #2ecc71;
+	}
+
+	.popup-card.error i {
+		color: #e74c3c;
+	}
+
+	.close-popup {
+		position: absolute;
+		top: 15px;
+		right: 15px;
+		background: transparent;
+		border: none;
+		font-size: 1.5rem;
+		cursor: pointer;
+		color: #666;
+		transition: 0.3s;
+	}
+
+	.close-popup:hover {
+		color: #000;
+		transform: scale(1.2);
+	}
+
+	.popup-btns {
+		margin-top: 20px;
+		display: flex;
+		justify-content: center;
+		gap: 12px;
+	}
+
+	.popup-btn {
+		padding: 8px 20px;
+		border: none;
+		border-radius: 8px;
+		font-weight: 600;
+		color: white;
+		text-decoration: none;
+		background: linear-gradient(135deg, #00c6ff, #0072ff);
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+		transition: all 0.3s ease;
+		font-size: 0.9rem;
+	}
+
+	.popup-btn:hover {
+		transform: scale(1.05);
+		box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+		text-decoration: none;
+	}
+
+	@keyframes fadeInSlow {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+
+	@keyframes popupZoomSlow {
+		from { transform: scale(0.7); opacity: 0; }
+		to { transform: scale(1); opacity: 1; }
+	}
+	</style>
+
+	<div class="checkout-container">
+
+		<!-- ✅ Success Popup -->
+		<th:block th:if="${orderSuccessMsg}">
+			<div class="popup-overlay" id="popup">
+				<div class="popup-card success">
+					<button class="close-popup" onclick="closePopup()">×</button>
+					<i class="fa-solid fa-circle-check"></i>
+					<h4>Payment Successful!</h4>
+					<p>[[${orderSuccessMsg}]]</p>
+					<div class="popup-btns">
+						<a href="/user/home" class="popup-btn"><i class="fa-solid fa-house me-1"></i> Home</a>
+						<a href="/user/user-orders" class="popup-btn"><i class="fa-solid fa-truck-fast me-1"></i> Track Orders</a>
+					</div>
+				</div>
+			</div>
+		</th:block>
+
+		<!-- ❌ Error Popup -->
+		<th:block th:if="${addproducterrorMsg}">
+			<div class="popup-overlay" id="popup">
+				<div class="popup-card error">
+					<button class="close-popup" onclick="closePopup()">×</button>
+					<i class="fa-solid fa-circle-xmark"></i>
+					<h4>Payment Failed!</h4>
+					<p>[[${addproducterrorMsg}]]</p>
+					<div class="popup-btns">
+						<a href="/" class="popup-btn"><i class="fa-solid fa-house me-1"></i> Home</a>
+						<a href="/user/orders" class="popup-btn"><i class="fa-solid fa-truck-fast me-1"></i> Track Orders</a>
+					</div>
+				</div>
+			</div>
+		</th:block>
+
+		<!-- 💳 Checkout Form -->
+		<form id="orderForm" action="/user/save-order" method="post">
+			<div class="flip-card" id="flipCard">
+
+				<!-- 🏠 Front: Shipping Address -->
+				<div class="card-side front">
+					<button type="button" class="switch-btn" onclick="flipCard()">
+						<i class="fa-solid fa-arrow-right"></i>
+					</button>
+					<h3><i class="fa-solid fa-location-dot me-2"></i>Shipping Address</h3>
+
+					<div class="row mb-3">
+						<div class="col"><input type="text" name="firstName" placeholder="First Name" class="form-control" required></div>
+						<div class="col"><input type="text" name="lastName" placeholder="Last Name" class="form-control" required></div>
+					</div>
+
+					<div class="row mb-3">
+						<div class="col"><input type="email" name="email" placeholder="Email" class="form-control" required></div>
+						<div class="col"><input type="tel" name="mobileNo" placeholder="Phone Number" class="form-control" required pattern="[0-9]{10}" maxlength="10"></div>
+					</div>
+
+					<div class="row mb-3">
+						<div class="col"><input type="text" name="address" placeholder="Address" class="form-control" required></div>
+						<div class="col"><input type="text" name="city" placeholder="City" class="form-control" required></div>
+					</div>
+
+					<div class="row mb-4">
+						<div class="col"><input type="text" name="state" placeholder="State" class="form-control" required></div>
+						<div class="col"><input type="text" name="pincode" placeholder="Pincode" class="form-control" required pattern="[0-9]{6}" maxlength="6"></div>
+					</div>
+
+					<button type="button" class="place-btn" onclick="flipCard()">
+						<i class="fa-solid fa-save me-2"></i>Save Address
+					</button>
+				</div>
+
+				<!-- 💳 Back: Payment Summary -->
+				<div class="card-side back">
+					<button type="button" class="switch-btn" onclick="flipCard()">
+						<i class="fa-solid fa-arrow-left"></i>
+					</button>
+
+					<h3><i class="fa-solid fa-credit-card me-2"></i>Payment Summary</h3>
+					<hr>
+
+					<div class="card bg-light border-0 p-3 mb-4" style="border-radius: 15px;">
+						<table class="table table-borderless mb-0">
+							<tbody>
+								<tr><td class="fw-semibold text-secondary">Total Price</td><td class="text-end fw-bold">&#8377; [[${orderPrice}]]</td></tr>
+								<tr><td class="fw-semibold text-secondary">Delivery Fee</td><td class="text-end fw-bold">&#8377; 250</td></tr>
+								<tr><td class="fw-semibold text-secondary">Tax</td><td class="text-end fw-bold">&#8377; 100</td></tr>
+								<tr class="border-top"><td class="fw-bold fs-5">Grand Total</td><td class="text-end fw-bold fs-5 text-success">&#8377; [[${totalOrderPrice}]]</td></tr>
+							</tbody>
+						</table>
+					</div>
+
+					<div class="mb-3">
+						<label class="form-label fw-semibold">Select Payment Type</label>
+						<select class="form-control" name="paymentType" required>
+							<option>-- Select --</option>
+							<option value="COD">Cash On Delivery</option>
+							<option value="ONLINE">Online Payment</option>
+						</select>
+					</div>
+
+					<!-- 💳 Pay Button -->
+<button type="button" class="place-btn" id="payBtn">
+    <i class="fa-solid fa-bag-shopping me-2"></i>Pay & Place Order
+</button>
+				</div>
+
+			</div>
+		</form>
+	</div>
+
+	<!-- 🔧 JavaScript Logic -->
+	<script>
+	function flipCard() {
+		document.getElementById('flipCard').classList.toggle('flipped');
+	}
+
+	function closePopup() {
+		const popup = document.getElementById('popup');
+		if (popup) {
+			popup.style.opacity = '0';
+			popup.style.transition = 'opacity 0.6s ease';
+			setTimeout(() => popup.remove(), 600);
+		}
+	}
+
+	// ✅ Fixed 5-second SweetAlert Loading Animation
+	/* document.addEventListener("DOMContentLoaded", function () {
+		const form = document.getElementById("orderForm");
+
+		form.addEventListener("submit", function (e) {
+			e.preventDefault(); // stop instant reload
+
+			// Show SweetAlert immediately
+			Swal.fire({
+				title: 'Processing Order...',
+				html: 'Please wait while we confirm your order and send confirmation email.<br><b>This may take 5 seconds...</b>',
+				iconHtml: '<i class="fa-solid fa-spinner fa-spin" style="font-size:2rem;color:#0072ff;"></i>',
+				allowOutsideClick: false,
+				showConfirmButton: false,
+				background: '#fff',
+				color: '#222',
+				didOpen: () => {
+					Swal.showLoading();
+				}
+			});
+
+			// Delay form submission slightly so SweetAlert renders first
+			setTimeout(() => {
+				form.submit();
+			}, 100); // 100ms gives enough time for popup to display
+		});
+	}); */
+</script>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById("payBtn").addEventListener("click", async function (e) {
+    e.preventDefault();
+
+    const form = document.getElementById("orderForm");
+    const paymentType = document.querySelector('select[name="paymentType"]').value;
+    const totalAmount = parseFloat('[[${totalOrderPrice}]]'); // Thymeleaf variable for total price
+
+    // 🪙 CASE 1: COD Payment
+    if (paymentType === "COD") {
+        Swal.fire({
+            title: 'Placing COD Order...',
+            html: 'Please wait while we confirm your order.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        // Delay for UX
+        setTimeout(() => {
+            form.submit();
+        }, 1000);
+        return;
+    }
+
+    // 💳 CASE 2: Online Payment (Razorpay)
+    if (paymentType === "ONLINE") {
+        try {
+            // Step 1️⃣: Create Razorpay Order (backend)
+            const response = await fetch("/payment/create-order?amount=" + totalAmount, {
+                method: "POST"
+            });
+            const data = await response.json();
+
+            if (data.error) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Payment Error",
+                    text: data.error
+                });
+                return;
+            }
+
+            console.log("🧾 Razorpay Order Created:", data);
+
+            // Step 2️⃣: Configure Razorpay Checkout
+            const options = {
+                key: "rzp_test_Re8UmjndxoJwoZ", // your test key
+                amount: data.amount,
+                currency: "INR",
+                name: "Shopping Cart",
+                description: "Order Payment",
+                order_id: data.id,
+                handler: async function (response) {
+                    console.log("✅ Payment Success Response:", response);
+
+                    // ✅ Extract payment details
+                    const paymentMode = response.method || "Online Payment";
+
+                    // 🕐 Show processing message
+                    Swal.fire({
+                        title: "Processing Payment...",
+                        html: "Generating your invoice and confirming your order.<br><b>Please wait ~5 seconds</b>",
+                        allowOutsideClick: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+
+                    // Step 3️⃣: Append payment mode & submit form
+                    const formData = new FormData(form);
+                    formData.append("paymentMode", paymentMode);
+
+                    // send data to backend
+                    await fetch("/user/save-order", {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    // Wait for UX (simulate invoice generation)
+                    await new Promise(resolve => setTimeout(resolve, 5000));
+
+                    Swal.fire({
+                        icon: "success",
+                        title: "Payment Successful!",
+                        html: "Your order has been placed successfully.<br>Invoice sent to your email.",
+                        confirmButtonColor: "#0072ff"
+                    }).then(() => {
+                        window.location.href = "/user/user-orders";
+                    });
+                },
+                prefill: {
+                    name: document.querySelector('input[name="firstName"]').value + " " +
+                          document.querySelector('input[name="lastName"]').value,
+                    email: document.querySelector('input[name="email"]').value,
+                    contact: document.querySelector('input[name="mobileNo"]').value
+                },
+                theme: { color: "#0072ff" }
+            };
+
+            // Step 4️⃣: Open Razorpay Checkout
+            const rzp = new Razorpay(options);
+            console.log("✅ Razorpay initialized successfully with key:", options.key);
+            rzp.open();
+
+        } catch (error) {
+            console.error("❌ Razorpay Payment Error:", error);
+            Swal.fire({
+                icon: "error",
+                title: "Payment Error",
+                text: error.message || "Something went wrong during payment. Please try again."
+            });
+        }
+    } else {
+        // ⚠️ No payment type selected
+        Swal.fire({
+            icon: "warning",
+            title: "Select Payment Type",
+            text: "Please choose COD or ONLINE payment before proceeding."
+        });
+    }
+});
+</script>
+
+
+
+</section>
+</html>

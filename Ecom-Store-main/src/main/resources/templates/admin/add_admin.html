@@ -1,0 +1,263 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout(~{::section})}">
+
+<section>
+
+	<!-- ✅ Main Container -->
+	<div class="container-fluid"
+		style="display: flex; justify-content: center; align-items: flex-start; gap: 30px; padding: 40px; margin-top: 0;">
+
+		<!-- ✅ Left Panel - Add New Admin -->
+		<div class="col-md-3"
+			style="position: sticky; top: 20px; flex: 0 0 30%; background: #fff; border-radius: 10px;
+				   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 20px; height: fit-content;">
+
+			<h5 class="text-center text-white mb-3"
+				style="background-color: #0D6EFD; padding: 10px; border-radius: 6px;">
+				Add New Admin 👑
+			</h5>
+
+			<form id="addAdminForm" method="post">
+				<div class="mb-3">
+					<label>Name</label>
+					<input type="text" id="name" class="form-control" required>
+				</div>
+
+				<div class="mb-3">
+					<label>Email</label>
+					<input type="email" id="email" class="form-control" required>
+				</div>
+
+				<div class="mb-3">
+					<label>Password</label>
+					<input type="password" id="password" class="form-control" required>
+				</div>
+
+				<div class="mb-3">
+					<label>Mobile Number</label>
+					<input type="text" id="mobileNumber" class="form-control" required>
+				</div>
+
+				<div class="mb-3">
+					<label>Address</label>
+					<textarea id="address" class="form-control" rows="2"></textarea>
+				</div>
+
+				<div class="mb-3">
+					<label>Super Key 🔐</label>
+					<input type="password" id="superKey" class="form-control" required>
+				</div>
+
+				<button type="submit" class="btn btn-primary w-100 mt-3">Add Admin</button>
+			</form>
+		</div>
+
+		<!-- ✅ Right Panel - Admin List -->
+		<div class="col-md-8"
+			style="flex: 0 0 60%; background: #fff; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+				   padding: 0; max-height: 90vh; overflow-y: auto;">
+
+			<div
+				style="position: sticky; top: 0; background-color: #0D6EFD; color: white; text-align: center;
+					   font-size: 20px; font-weight: 600; padding: 12px; border-radius: 10px 10px 0 0;">
+				Admin Accounts
+			</div>
+
+			<div style="padding: 20px;">
+				<table class="table table-bordered text-center align-middle">
+					<thead class="table-dark">
+						<tr>
+							<th>SI No</th>
+							<th>Name</th>
+							<th>Email</th>
+							<th>Mobile</th>
+							<th>Status</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody id="adminTableBody">
+						<tr><td colspan="6">Loading admins...</td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+
+	<!-- ✅ SweetAlert -->
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+	<!-- ✅ Fetch and Manage Admins Script -->
+	<script>
+		document.addEventListener("DOMContentLoaded", loadAdmins);
+
+		const BASE_URL = "http://localhost:8080/admin";
+
+		// 🧩 Load Admin List
+		async function loadAdmins() {
+			try {
+				const res = await fetch(`${BASE_URL}/getAllAdmins`);
+				const data = await res.json();
+				const tbody = document.getElementById("adminTableBody");
+				tbody.innerHTML = "";
+
+				data.forEach((admin, index) => {
+					const statusBadge = admin.enabled
+						? `<span class='badge bg-success'>Active</span>`
+						: `<span class='badge bg-danger'>Inactive</span>`;
+
+					const toggleButton = `<button class='btn btn-sm ${admin.enabled ? "btn-warning" : "btn-success"}'
+						onclick="toggleAdmin(${admin.id}, ${!admin.enabled})">
+						${admin.enabled ? "Deactivate" : "Activate"}
+						</button>`;
+
+					const deleteButton = `<button class='btn btn-sm btn-danger' onclick="deleteAdmin(${admin.id})">Delete</button>`;
+
+					tbody.innerHTML += `
+						<tr>
+							<td>${index + 1}</td>
+							<td>${admin.name}</td>
+							<td>${admin.email}</td>
+							<td>${admin.mobileNumber ?? "-"}</td>
+							<td>${statusBadge}</td>
+							<td>${toggleButton} ${deleteButton}</td>
+						</tr>
+					`;
+				});
+			} catch (e) {
+				console.error("Failed to load admins:", e);
+			}
+		}
+
+		// 🧩 Add Admin Form Submit
+		document.getElementById("addAdminForm").addEventListener("submit", async function (e) {
+			e.preventDefault();
+			const data = {
+				name: name.value,
+				email: email.value,
+				password: password.value,
+				mobileNumber: mobileNumber.value,
+				address: address.value,
+				superKey: superKey.value
+			};
+
+			try {
+				const res = await fetch(`${BASE_URL}/saveAdmin`, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(data)
+				});
+
+				const text = await res.text();
+				if (res.ok) {
+					Swal.fire({
+						icon: "success",
+						title: "Admin Added!",
+						text: text,
+						timer: 2000,
+						showConfirmButton: false
+					});
+					document.getElementById("addAdminForm").reset();
+					loadAdmins();
+				} else {
+					Swal.fire({ icon: "error", title: "Failed!", text: text });
+				}
+			} catch (err) {
+				Swal.fire({ icon: "error", title: "Error", text: err.message });
+			}
+		});
+
+		// 🧩 Toggle Active/Inactive (with loading animation)
+		async function toggleAdmin(id, enable) {
+			const { value: key } = await Swal.fire({
+				title: "Enter Super Key",
+				input: "password",
+				inputPlaceholder: "Super Admin Key",
+				showCancelButton: true,
+				confirmButtonText: "Submit"
+			});
+			if (!key) return;
+
+			// 🕓 Show loading animation
+			Swal.fire({
+				title: "Processing...",
+				html: "Please wait while the email is being sent...<br><b>~5 seconds</b>",
+				allowOutsideClick: false,
+				didOpen: () => Swal.showLoading()
+			});
+
+			const data = { enabled: enable, superKey: key };
+
+			try {
+				const res = await fetch(`${BASE_URL}/toggleAdmin/${id}`, {
+					method: "PUT",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(data)
+				});
+				const text = await res.text();
+
+				// wait 5s to simulate email delay
+				await new Promise(r => setTimeout(r, 5000));
+
+				if (res.ok) {
+					Swal.fire({
+						icon: "success",
+						title: enable ? "Activated!" : "Deactivated!",
+						text: text,
+						timer: 2000,
+						showConfirmButton: false
+					});
+					loadAdmins();
+				} else {
+					Swal.fire({ icon: "error", title: "Error", text: text });
+				}
+			} catch (e) {
+				Swal.fire({ icon: "error", title: "Failed!", text: e.message });
+			}
+		}
+
+		// 🧩 Delete Admin
+		async function deleteAdmin(id) {
+			const { value: key } = await Swal.fire({
+				title: "Enter Super Key to Delete",
+				input: "password",
+				inputPlaceholder: "Super Admin Key",
+				showCancelButton: true,
+				confirmButtonText: "Confirm Delete",
+				confirmButtonColor: "#dc3545"
+			});
+			if (!key) return;
+
+			try {
+				Swal.fire({ title: "Deleting...", allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+				const res = await fetch(`${BASE_URL}/deleteAdmin/${id}?superKey=${key}`, { method: "DELETE" });
+				const text = await res.text();
+
+				await new Promise(r => setTimeout(r, 2000)); // smoother UX delay
+
+				if (res.ok) {
+					Swal.fire({ icon: "success", title: "Deleted!", text: text, timer: 2000, showConfirmButton: false });
+					loadAdmins();
+				} else {
+					Swal.fire({ icon: "error", title: "Failed!", text: text });
+				}
+			} catch (err) {
+				Swal.fire({ icon: "error", title: "Error", text: err.message });
+			}
+		}
+	</script>
+
+	<!-- 💅 Basic Styles -->
+	<style>
+		table tbody tr:hover {
+			background-color: #f9f9f9;
+			transition: 0.3s;
+		}
+		button.btn-sm {
+			margin: 0 4px;
+			border-radius: 5px;
+		}
+	</style>
+
+</section>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:fragment="layout(content)">
+<head>
+<meta charset="UTF-8">
+<title>Ecom Store</title>
+
+<!-- Bootstrap CSS -->
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+	rel="stylesheet"
+	integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+	crossorigin="anonymous" />
+
+<!-- ✅ Font Awesome 6.6 -->
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+	integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+	crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<!-- ====== Carousel Styling ====== -->
+<style>
+body {
+	padding-top: 56px; /* prevent navbar overlap */
+	background-color: #f8f9fa;
+}
+
+/* ===== Carousel Styling ===== */
+.carousel, .carousel .carousel-inner, .carousel-inner {
+	width: 100% !important;
+}
+
+.carousel .carousel-inner {
+	height: 450px !important; /* desired visible height */
+}
+
+.carousel .carousel-item {
+	height: 100% !important;
+	transition: transform 1.2s ease-in-out !important;
+}
+
+.carousel .carousel-item img {
+	width: 100% !important;
+	height: 100% !important;
+	object-fit: cover !important;
+	display: block !important;
+}
+
+.carousel-caption {
+	bottom: 10px;
+	left: 50%;
+	transform: translateX(-50%);
+	padding: 6px 12px;
+	background: rgba(0, 0, 0, 0.45);
+	border-radius: 6px;
+}
+
+.carousel-indicators {
+	bottom: 6px;
+}
+
+/* ===== Category Section ===== */
+.category-item a {
+	text-decoration: none;
+	color: inherit;
+}
+
+.category-img {
+	width: 120px;
+	height: 120px;
+	border-radius: 50%;
+	overflow: hidden;
+	margin: 0 auto;
+	border: 2px solid #0d6efd;
+	transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.category-img img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.category-img:hover {
+	transform: scale(1.08);
+	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+}
+
+/* ===== Product Card Styling ===== */
+.product-card {
+	border-radius: 12px;
+	overflow: hidden;
+	background: #fff;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+	transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card img {
+	border-top-left-radius: 12px;
+	border-top-right-radius: 12px;
+	height: 220px;
+	width: 100%;
+	object-fit: cover;
+	transition: transform 0.4s ease;
+}
+
+.product-card:hover img {
+	transform: scale(1.05);
+}
+
+.product-card:hover {
+	transform: translateY(-6px);
+	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.product-card h6 {
+	font-size: 1rem;
+	font-weight: 600;
+	margin-top: 8px;
+}
+
+.product-card p {
+	font-size: 0.9rem;
+	color: #666;
+	margin-bottom: 6px;
+}
+
+.product-card .price {
+	font-weight: 700;
+	color: #0d6efd;
+	font-size: 1.1rem;
+}
+
+.product-card button {
+	border-radius: 20px;
+	transition: all 0.3s ease;
+}
+
+.product-card button:hover {
+	background-color: #0d6efd;
+	color: #fff;
+	box-shadow: 0 3px 10px rgba(13, 110, 253, 0.4);
+}
+
+/* Responsive carousel height */
+@media ( max-width : 576px) {
+	.carousel .carousel-inner {
+		height: 180px !important;
+	}
+}
+</style>
+</head>
+
+<body>
+
+	<!----------------------------------- nav bar start ------------------------------------------->
+	<nav class="navbar navbar-expand-lg bg-primary fixed-top navbar-dark">
+		<div class="container-fluid">
+			<a class="navbar-brand" href="/"><i
+				class="fa-solid fa-cart-shopping"></i> Ecom-Store</a>
+			<button class="navbar-toggler" type="button"
+				data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+				aria-controls="navbarSupportedContent" aria-expanded="false"
+				aria-label="Toggle navigation">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+
+			<div class="collapse navbar-collapse" id="navbarSupportedContent">
+				<ul class="navbar-nav me-auto mb-2 mb-lg-0">
+					<li class="nav-item"><a class="nav-link active"
+						aria-current="page" href="#"> <i class="fa-solid fa-house"></i>
+							Home
+					</a></li>
+					<li class="nav-item"><a class="nav-link active"
+						aria-current="page" href="/products"> <i
+							class="fa-brands fa-product-hunt"></i> Products
+					</a></li>
+					<li class="nav-item dropdown"><a
+						class="nav-link dropdown-toggle" href="#" role="button"
+						data-bs-toggle="dropdown" aria-expanded="false"><i
+							class="fa-solid fa-ellipsis-vertical"></i> Category </a>
+						<ul class="dropdown-menu">
+							<li><a class="dropdown-item" href="#">Action</a></li>
+							<li><a class="dropdown-item" href="#">Another action</a></li>
+							<li><hr class="dropdown-divider"></li>
+							<li><a class="dropdown-item" href="#">Something else
+									here</a></li>
+						</ul></li>
+				</ul>
+
+				<ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+					<li class="nav-item"><a class="nav-link active" href="/login"><i
+							class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+					<li class="nav-item"><a class="nav-link active"
+						href="/register"><i class="fa-solid fa-user"></i> Register</a></li>
+					<li class="nav-item"><a class="nav-link active"
+						href="/admin/index"><i class="fa-solid fa-circle-user"></i>
+							Admin</a></li>
+				</ul>
+			</div>
+		</div>
+	</nav>
+	<!----------------------------------------- nav bar end ---------------------------------->
+
+	<div th:replace="${content}"></div>
+
+	<!------------------------------------------- Start Footer ---------------------------------->
+
+	<footer class="bg-primary text-white text-center py-3 mt-4">
+		<div class="container">
+			<p class="mb-0">&copy; 2025 Ecom-Store. All rights reserved.</p>
+		</div>
+	</footer>
+	<!------------------------------------------- End Footer ---------------------------------->
+
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+		integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+		crossorigin="anonymous"></script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

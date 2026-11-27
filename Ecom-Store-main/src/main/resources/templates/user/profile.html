@@ -1,0 +1,320 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base :: layout(~{::section})}">
+<section
+	style="min-height: 100vh; display: flex; justify-content: center; align-items: center; background: linear-gradient(135deg, #c9d6ff 0%, #e2e2e2 100%); perspective: 1000px;">
+	<style> /* ===== Flip Card Effect ===== */
+.profile-card {
+	width: 800px;
+	height: 600px;
+	position: relative;
+	transform-style: preserve-3d;
+	transition: transform 0.9s ease-in-out;
+}
+
+.profile-card.flipped {
+	transform: rotateY(180deg);
+}
+
+.card-side {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	backface-visibility: hidden;
+	background: white;
+	border-radius: 20px;
+	box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+	padding: 40px;
+	overflow-y: auto;
+}
+
+.front {
+	transform: rotateY(0deg);
+}
+
+.back {
+	transform: rotateY(180deg);
+} /* ===== Profile Image ===== */
+.profile-img {
+	width: 120px;
+	height: 120px;
+	border-radius: 50%;
+	object-fit: cover;
+	border: 4px solid #6c63ff;
+	box-shadow: 0 0 15px rgba(108, 99, 255, 0.3);
+} /* ===== Buttons ===== */
+.btn-flip {
+	position: absolute;
+	top: 20px;
+	right: 20px;
+	background: #6c63ff;
+	color: white;
+	border: none;
+	border-radius: 50%;
+	width: 45px;
+	height: 45px;
+	font-size: 20px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	box-shadow: 0 5px 15px rgba(108, 99, 255, 0.4);
+	transition: 0.3s ease;
+}
+
+.btn-flip:hover {
+	background: #5147d6;
+	transform: scale(1.1);
+}
+
+.table input {
+	border-radius: 8px;
+}
+.swal2-container.swal2-top {
+	left: 50% !important;
+	transform: translateX(-50%) !important;
+}
+</style>
+	<div class="profile-card" id="flipCard">
+	
+	<!-- ✅ Include SweetAlert2 + Animate.css -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<!-- ✅ Profile Update Success / Error Popups -->
+<th:block th:if="${updateProfileSuccessMsg}">
+	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+			Swal.fire({
+				icon: 'success',
+				title: 'Profile Updated!',
+				text: '[[${updateProfileSuccessMsg}]]',
+				showConfirmButton: false,
+				timer: 2200,
+				background: '#e8f9f1',
+				color: '#155724',
+				customClass: {
+					popup: 'animate__animated animate__fadeInDown'
+				},
+				timerProgressBar: true,
+				toast: true,
+				position: 'top',
+				showClass: {
+					popup: 'animate__animated animate__fadeInDown'
+				},
+				hideClass: {
+					popup: 'animate__animated animate__fadeOutUp'
+				}
+			});
+		});
+	</script>
+</th:block>
+
+<th:block th:if="${updateProfileErrorMsg}">
+	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+			Swal.fire({
+				icon: 'error',
+				title: 'Update Failed!',
+				text: '[[${updateProfileErrorMsg}]]',
+				showConfirmButton: false,
+				timer: 2500,
+				background: '#fdecea',
+				color: '#842029',
+				customClass: {
+					popup: 'animate__animated animate__fadeInDown'
+				},
+				timerProgressBar: true,
+				toast: true,
+				position: 'top',
+				showClass: {
+					popup: 'animate__animated animate__fadeInDown'
+				},
+				hideClass: {
+					popup: 'animate__animated animate__fadeOutUp'
+				}
+			});
+		});
+	</script>
+</th:block>
+	
+<th:block th:if="${changePasswordSuccessMsg}">
+	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+			Swal.fire({
+				icon: 'success',
+				title: 'Profile Updated!',
+				text: '[[${changePasswordSuccessMsg}]]',
+				showConfirmButton: false,
+				timer: 2200,
+				background: '#e8f9f1',
+				color: '#155724',
+				customClass: {
+					popup: 'animate__animated animate__fadeInDown'
+				},
+				timerProgressBar: true,
+				toast: true,
+				position: 'top',
+				showClass: {
+					popup: 'animate__animated animate__fadeInDown'
+				},
+				hideClass: {
+					popup: 'animate__animated animate__fadeOutUp'
+				}
+			});
+		});
+	</script>
+</th:block>
+
+<th:block th:if="${changePasswordErrorMsg}">
+	<script>
+		document.addEventListener("DOMContentLoaded", function () {
+			Swal.fire({
+				icon: 'error',
+				title: 'Update Failed!',
+				text: '[[${changePasswordErrorMsg}]]',
+				showConfirmButton: false,
+				timer: 2500,
+				background: '#fdecea',
+				color: '#842029',
+				customClass: {
+					popup: 'animate__animated animate__fadeInDown'
+				},
+				timerProgressBar: true,
+				toast: true,
+				position: 'top',
+				showClass: {
+					popup: 'animate__animated animate__fadeInDown'
+				},
+				hideClass: {
+					popup: 'animate__animated animate__fadeOutUp'
+				}
+			});
+		});
+	</script>
+</th:block>
+	
+		<!-- ===== FRONT: Profile Info ===== -->
+		<div class="card-side front">
+			<button class="btn-flip" onclick="flipCard()">
+				<i class="fa-solid fa-lock"></i>
+			</button>
+			<p class="fs-3 fw-bold text-center mb-4">My Profile</p>
+			<div class="text-center mb-3">
+				<img th:src="@{'../img/profile_img/'+${user.profileImage}}"
+					alt="Profile" class="profile-img">
+			</div>
+			<div class="col-md-8 offset-md-2">
+				<form action="/user/update-profile" method="post"
+					enctype="multipart/form-data">
+					<input type="hidden" name="id" th:value="${user.id}">
+					<table class="table table-borderless">
+						<tbody>
+							<tr>
+								<th>Name</th>
+								<td><input type="text" class="form-control" name="name"
+									th:value="${user.name}"></td>
+							</tr>
+							<tr>
+								<th>Mobile</th>
+								<td><input type="text" class="form-control"
+									name="mobileNumber" th:value="${user.mobileNumber}"></td>
+							</tr>
+							<tr>
+								<th>Email</th>
+								<td><input type="text" class="form-control" name="email"
+									disabled style="cursor: not-allowed;" th:value="${user.email}"></td>
+							</tr>
+							<tr>
+								<th>Address</th>
+								<td><input type="text" class="form-control" name="address"
+									th:value="${user.address}"></td>
+							</tr>
+							<tr>
+								<th>City</th>
+								<td><input type="text" class="form-control" name="city"
+									th:value="${user.city}"></td>
+							</tr>
+							<tr>
+								<th>State</th>
+								<td><input type="text" class="form-control" name="state"
+									th:value="${user.state}"></td>
+							</tr>
+							<tr>
+								<th>Pincode</th>
+								<td><input type="text" class="form-control" name="pincode"
+									th:value="${user.pincode}"></td>
+							</tr>
+							<tr>
+								<th>Role</th>
+								<td><input type="text" class="form-control" name="role"
+									readonly disabled style="cursor: not-allowed;"
+									th:value="${user.role}"></td>
+							</tr>
+							<tr>
+								<th>Account Status</th>
+								<td><input type="text" readonly disabled name="status"
+									class="form-control text-center fw-bold"
+									style="cursor: not-allowed;"
+									th:value="${user.enabled ? 'Active' : 'Inactive'}"
+									th:style="${user.enabled} ? 'color:#0f5132; background:#d1e7dd; border:1px solid #badbcc;' : 'color:#842029; background:#f8d7da; border:1px solid #f5c2c7;'"></td>
+							</tr>
+							<tr>
+								<th>Image</th>
+								<td><input type="file" class="form-control" name="img"></td>
+							</tr>
+							<tr>
+								<td></td>
+								<td class="text-center">
+									<button class="btn btn-primary btn-sm">Update</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</form>
+			</div>
+		</div>
+		<!-- ===== BACK: Change Password ===== -->
+		<div class="card-side back">
+			<button class="btn-flip" onclick="flipCard()">
+				<i class="fa-solid fa-arrow-left"></i>
+			</button>
+			<p class="fs-3 fw-bold text-center mb-4">Change Password</p>
+			<div class="col-md-8 offset-md-2 mt-4">
+				<form action="/user/change-password" method="post">
+					<table class="table table-borderless">
+						<tbody>
+							<tr>
+								<th>Current Password</th>
+								<td><input type="password" name="currentPassword"
+									class="form-control" required></td>
+							</tr>
+							<tr>
+								<th>New Password</th>
+								<td><input type="password" name="newPassword"
+									class="form-control" required></td>
+							</tr>
+							<tr>
+								<th>Confirm Password</th>
+								<td><input type="password" name="confirmPassword"
+									class="form-control" required></td>
+							</tr>
+							<tr>
+								<td></td>
+								<td class="text-center">
+									<button class="btn btn-success btn-sm">Update Password</button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</form>
+			</div>
+		</div>
+	</div>
+	<script>
+		function flipCard() {
+			document.getElementById('flipCard').classList.toggle('flipped');
+		}
+	</script>
+</section>
+</html>

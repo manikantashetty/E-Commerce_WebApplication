@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:fragment="layout(content)">
+<head>
+<meta charset="UTF-8">
+<title>Ecom Store</title>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+	rel="stylesheet" crossorigin="anonymous" />
+
+<!-- Font Awesome -->
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+	crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<!-- Animate.css -->
+<link rel="stylesheet"
+	href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<!-- ====== Custom Styling ====== -->
+<style>
+body {
+	padding-top: 56px;
+	background: linear-gradient(135deg, #f9fafc, #eef3ff);
+	font-family: 'Poppins', sans-serif;
+}
+
+/* ===== Navbar ===== */
+.navbar {
+	background: linear-gradient(135deg, #0066ff, #0052d4) !important;
+	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+	z-index: 1050 !important;
+}
+
+.navbar .dropdown-menu {
+	z-index: 2000 !important;
+}
+
+.navbar-brand {
+	font-weight: 700;
+	letter-spacing: 0.5px;
+}
+
+.nav-link {
+	font-weight: 500;
+	transition: all 0.3s ease;
+}
+
+.nav-link:hover {
+	color: #ffeb3b !important;
+	transform: translateY(-2px);
+}
+
+/* ===== Dropdown Styling ===== */
+.dropdown-menu {
+	border-radius: 15px !important;
+	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+	animation: fadeInDown 0.3s ease forwards;
+}
+
+@keyframes fadeInDown {
+	from { opacity: 0; transform: translateY(-10px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+.dropdown-item:hover {
+	background: linear-gradient(135deg, #0066ff, #0052d4);
+	color: white !important;
+	border-radius: 10px;
+}
+
+/* ===== Cart Badge ===== */
+.cart-badge {
+	position: absolute;
+	top: 1px;
+	right: 5px;
+	background: red;
+	color: white;
+	font-size: 0.7rem;
+	font-weight: bold;
+	padding: 2px 6px;
+	border-radius: 50%;
+	box-shadow: 0 0 0 rgba(255, 0, 0, 0.4);
+	animation: beat 1.5s infinite ease-in-out;
+}
+
+/* ❤️ Beating Animation */
+@keyframes beat {
+	0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.4); }
+	50% { transform: scale(1.25); box-shadow: 0 0 0 8px rgba(255, 0, 0, 0); }
+}
+
+/* ✨ Pop-In Animation */
+@keyframes popIn {
+	0% { transform: scale(0); opacity: 0; }
+	70% { transform: scale(1.3); opacity: 1; }
+	100% { transform: scale(1); }
+}
+
+/* ===== Rocket Animation ===== */
+.rocket {
+	position: fixed;
+	width: 30px;
+	height: 30px;
+	background: url('https://cdn-icons-png.flaticon.com/512/3126/3126591.png') no-repeat center/contain;
+	z-index: 9999;
+	pointer-events: none;
+	animation: rocketMove 1s ease-out forwards;
+}
+
+@keyframes rocketMove {
+	from { transform: translate(0, 0) scale(0.8) rotate(0deg); opacity: 1; }
+	to { transform: translate(var(--x), var(--y)) scale(1.2) rotate(45deg); opacity: 0; }
+}
+
+/* ===== Search Popup ===== */
+.search-popup {
+	position: fixed;
+	top: -80px;
+	left: 50%;
+	transform: translateX(-50%) scale(0.95);
+	width: 60%;
+	background: rgba(255, 255, 255, 0.15);
+	backdrop-filter: blur(12px);
+	border-radius: 20px;
+	padding: 20px;
+	box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+	z-index: 1060;
+	opacity: 0;
+	transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.search-popup.show {
+	top: 45px;
+	opacity: 1;
+	transform: translateX(-50%) scale(1);
+}
+
+.search-popup input {
+	border-radius: 50px;
+	border: none;
+	background: rgba(255, 255, 255, 0.8);
+	box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+	padding-left: 20px;
+	font-size: 1rem;
+	transition: all 0.3s ease;
+}
+
+.search-popup input:focus {
+	box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
+	transform: scale(1.02);
+}
+
+.search-popup button {
+	border-radius: 50px;
+	font-weight: 600;
+	padding: 0 25px;
+	transition: all 0.3s ease;
+}
+
+.search-popup button:hover {
+	transform: scale(1.05);
+}
+
+/* ===== Footer ===== */
+footer {
+	background: linear-gradient(135deg, #0066ff, #0052d4);
+	box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.1);
+	color: #fff;
+	font-weight: 500;
+	margin-top: 150px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+	.search-popup { width: 90%; }
+}
+</style>
+</head>
+
+<body>
+
+	<!-- 🌐 Navbar -->
+	<nav class="navbar navbar-expand-lg fixed-top navbar-dark">
+		<div class="container-fluid">
+			<a class="navbar-brand" href="/"><i class="fa-solid fa-cart-shopping"></i> Ecom-Store</a>
+			<button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+				data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+				aria-expanded="false" aria-label="Toggle navigation">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+
+			<div class="collapse navbar-collapse" id="navbarSupportedContent">
+				<ul class="navbar-nav me-auto mb-2 mb-lg-0">
+					<!-- 🏠 Dynamic Home Button -->
+					<li class="nav-item">
+						<a class="nav-link active"
+						   th:href="${user != null and user.role == 'ROLE_ADMIN'} ? '/admin/index' : '/'">
+							<i class="fa-solid fa-house"></i> Home
+						</a>
+					</li>
+
+					<li class="nav-item"><a class="nav-link active" href="/products"><i class="fa-brands fa-product-hunt"></i> Products</a></li>
+					<li class="nav-item dropdown">
+						<a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+							<i class="fa-solid fa-layer-group"></i> Category
+						</a>
+						<ul class="dropdown-menu">
+							<li th:each="cat : ${allActiveCategories}">
+								<a class="dropdown-item" th:href="@{'/products#cat-' + ${cat.id}}">[[${cat.name}]]</a>
+							</li>
+						</ul>
+					</li>
+
+					<li class="nav-item"><a href="#" id="toggleSearch" class="nav-link active">
+						<i class="fa-solid fa-magnifying-glass"></i> Search
+					</a></li>
+				</ul>
+
+				<!-- 🔐 Right Side (Auth Area) -->
+				<ul class="navbar-nav ms-auto mb-2 mb-lg-0 position-relative">
+
+					<!-- 🔹 Guest -->
+					<th:block th:if="${user == null}">
+						<li class="nav-item"><a class="nav-link active" href="/signin"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+						<li class="nav-item"><a class="nav-link active" href="/register"><i class="fa-solid fa-user"></i> Register</a></li>
+						<li class="nav-item"><a class="nav-link active" href="/admin/index"><i class="fa-solid fa-circle-user"></i> Admin</a></li>
+					</th:block>
+
+					<!-- 🔹 Logged In -->
+					<th:block th:if="${user != null}">
+						<!-- 👤 User -->
+						<th:block th:if="${user.role == 'ROLE_USER'}">
+							<li class="nav-item position-relative">
+								<a class="nav-link active" href="/user/cart" id="cartIcon">
+									<i class="fa-solid fa-cart-shopping fa-lg"
+									style="margin-top: 16px;position: relative; margin-right: 8px;"
+									></i>
+									<span class="cart-badge" id="cartCount">[[${countCart}]]</span>
+								</a>
+							</li>
+
+							<li class="nav-item dropdown">
+								<a class="nav-link dropdown-toggle active" href="#" role="button"
+								   data-bs-toggle="dropdown" aria-expanded="false">
+								   <i class="fa-regular fa-circle-user"></i> [[${user.name}]]
+								</a>
+								<ul class="dropdown-menu dropdown-menu-end">
+									<li><a class="dropdown-item" href="/user/profile"><i class="fa-solid fa-user-tie"></i> Profile</a></li>
+									<li><a class="dropdown-item" href="/user/user-orders"><i class="fa-solid fa-truck"></i> My Orders</a></li>
+									<li><a class="dropdown-item" href="/user/wishlist"><i class="fa-solid fa-heart fs-4"></i> My Wishlist</a></li>
+									<li><a class="dropdown-item" href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+								</ul>
+							</li>
+						</th:block>
+
+						<!-- 👑 Admin -->
+						<th:block th:if="${user.role == 'ROLE_ADMIN'}">
+							<li class="nav-item dropdown">
+								<a class="nav-link dropdown-toggle active" href="#" role="button"
+								   data-bs-toggle="dropdown" aria-expanded="false">
+								   <i class="fa-regular fa-circle-user"></i> [[${user.name}]]
+								</a>
+								<ul class="dropdown-menu dropdown-menu-end">
+									<li><a class="dropdown-item" href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+								</ul>
+							</li>
+						</th:block>
+					</th:block>
+				</ul>
+			</div>
+		</div>
+	</nav>
+
+	<!-- 🔍 Search Popup -->
+	<div id="searchPopup" class="search-popup">
+		<form action="/search" method="get" onsubmit="document.getElementById('searchPopup').style.display='none';">
+			<div class="input-group">
+				<input type="text" id="searchInput" name="ch" class="form-control form-control-lg"
+					placeholder="Search for products...">
+				<button type="submit" class="btn btn-primary fw-bold ms-3 px-4">
+					<i class="fa-solid fa-magnifying-glass"></i> Search
+				</button>
+			</div>
+		</form>
+	</div>
+
+	<!-- 🌟 Dynamic Content -->
+	<div th:replace="${content}"></div>
+
+	<!-- 🌙 Footer -->
+	<footer class="text-white text-center py-3 mb-0 mt-0">
+		<div class="container">
+			<p class="mb-0">&copy; 2025 Ecom-Store. All rights reserved.</p>
+		</div>
+	</footer>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- 🔍 Search Popup Script -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+	const searchPopup = document.getElementById("searchPopup");
+	const toggleSearch = document.getElementById("toggleSearch");
+	const searchInput = document.getElementById("searchInput");
+
+	toggleSearch.addEventListener("click", (e) => {
+		e.preventDefault();
+		searchPopup.classList.toggle("show");
+		setTimeout(() => { if (searchPopup.classList.contains("show")) searchInput.focus(); }, 300);
+	});
+
+	document.addEventListener("click", (e) => {
+		if (!searchPopup.contains(e.target) && !toggleSearch.contains(e.target)) {
+			searchPopup.classList.remove("show");
+		}
+	});
+});
+</script>
+
+<!-- 🚀 Rocket Animation Script -->
+<script>
+function launchRocket(x, y) {
+	const rocket = document.createElement("div");
+	rocket.className = "rocket";
+	document.body.appendChild(rocket);
+
+	const cart = document.getElementById("cartIcon");
+	const cartRect = cart.getBoundingClientRect();
+	const dx = cartRect.left + cartRect.width / 2 - x;
+	const dy = cartRect.top + cartRect.height / 2 - y;
+
+	rocket.style.left = x + "px";
+	rocket.style.top = y + "px";
+	rocket.style.setProperty("--x", dx + "px");
+	rocket.style.setProperty("--y", dy + "px");
+
+	setTimeout(() => {
+		rocket.remove();
+		const count = document.getElementById("cartCount");
+		count.textContent = parseInt(count.textContent);
+		count.style.animation = "popIn 0.1s ease";
+		setTimeout(() => (count.style.animation = ""), 200);
+	}, 1000);
+}
+</script>
+
+</body>
+</html>

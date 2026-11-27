@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout(~{::section})}">
+
+<section style="min-height: 100vh; background: linear-gradient(135deg, #f8f9fa, #e3f2fd); padding: 40px;">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+    <div class="container">
+        <h2 class="text-center fw-bold text-primary mb-5">💖 My Wishlist</h2>
+
+        <!-- Empty Wishlist -->
+        <div th:if="${#lists.isEmpty(wishlist)}" class="text-center text-muted mt-5">
+            <p>Your wishlist is empty.</p>
+            <a href="/products" class="btn btn-primary mt-2">Continue Shopping</a>
+        </div>
+
+        <!-- Wishlist Items -->
+<div class="row justify-content-center" th:unless="${#lists.isEmpty(wishlist)}">
+    <div class="col-md-3 mb-4" th:each="item : ${wishlist}">
+        <div class="card shadow-sm border-0 position-relative" style="border-radius: 15px;">
+            <img th:src="@{'/img/product_img/' + ${item.product.image}}"
+                 class="card-img-top"
+                 style="height: 200px; object-fit: cover; border-radius: 15px 15px 0 0;">
+            <div class="card-body text-center">
+                <h5 th:text="${item.product.title}" class="fw-bold mb-2"></h5>
+                <p class="text-success fw-semibold">
+                    ₹<span th:text="${item.product.discountPrice}"></span>
+                </p>
+
+                <div class="d-flex justify-content-center gap-2">
+                    <!-- ❌ Remove from Wishlist -->
+                    <a th:href="@{/user/wishlist/toggle(pid=${item.product.id})}"
+                       class="btn btn-outline-danger btn-sm">
+                        <i class="fa-solid fa-trash"></i> Remove
+                    </a>
+
+                    <!-- 👁️ View Details -->
+                    <a th:href="@{/details_products/{id}(id=${item.product.id})}"
+                       class="btn btn-outline-primary btn-sm">
+                        <i class="fa-solid fa-eye"></i> View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    <!-- SweetAlert on remove -->
+    <th:block th:if="${wishlistaddedSUCCESS}">
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Wishlist Updated!',
+                    text: '[[${wishlistaddedSUCCESS}]]',
+                    toast: true,
+                    position: 'top',
+                    timer: 1800,
+                    showConfirmButton: false
+                });
+            });
+        </script>
+    </th:block>
+
+</section>
+</html>

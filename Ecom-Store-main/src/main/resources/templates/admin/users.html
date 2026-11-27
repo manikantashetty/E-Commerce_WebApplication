@@ -1,0 +1,313 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base :: layout(~{::section})}">
+
+<section>
+	<div class="container p-5 mt-5"
+		style="background: rgba(255, 255, 255, 0.1); border-radius: 15px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3); backdrop-filter: blur(15px); transition: all 0.4s ease-in-out;">
+
+		<!-- ✅ Activation Success -->
+		<th:block th:if="${userstatusUPDATEsuccessMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                icon: 'success',
+                title: 'Product Deleted!',
+                text: '[[${userstatusUPDATEsuccessMsg}]]',
+                position: 'top',
+                background: 'linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%)',  
+                color: '#155724',
+                showConfirmButton: false,
+                timer: 2200,
+                padding: '2em',
+                toast: true,
+                showClass: {
+                    popup: 'animate__animated animate__fadeInDown'
+                },
+                hideClass: {
+                    popup: 'animate__animated animate__fadeOutUp'
+                }
+            });
+        });
+    </script>
+		</th:block>
+
+		<!-- ❌ Activation Failed -->
+		<th:block th:if="${userstatusUPDATEerrorMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Delete Failed!',
+                text: '[[${userstatusUPDATEerrorMsg}]]',
+                position: 'top',
+                background: 'linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%)',  
+                color: '#721c24',
+                showConfirmButton: true,
+                confirmButtonColor: '#e74c3c',
+                toast: true,
+                padding: '2em',
+                showClass: {
+                    popup: 'animate__animated animate__fadeInDown'
+                },
+                hideClass: {
+                    popup: 'animate__animated animate__fadeOutUp'
+                }
+            });
+        });
+    </script>
+		</th:block>
+
+
+
+
+		<h2 class="text-center mb-4 animate__animated animate__fadeInDown"
+			style="font-weight: 800; letter-spacing: 1px; color: #222; text-shadow: 0 2px 5px rgba(255, 255, 255, 0.7);">
+			🛍️ All Products</h2>
+
+		<div class="card bg-transparent border-0">
+			<div class="card-body table-responsive"
+				style="max-height: 520px; overflow-y: auto;">
+				<table class="table align-middle text-center table-hover mb-0"
+					style="vertical-align: middle; border-collapse: collapse; width: 100%;">
+					<thead
+						style="position: sticky; top: 0; z-index: 2; background: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%); color: white; text-transform: uppercase; letter-spacing: 0.5px;">
+						<tr>
+							<th>S.No</th>
+							<th>Profile</th>
+							<th>Name</th>
+							<th>Email</th>
+							<th>Mobile No</th>
+							<th>Address</th>
+							<th>Status</th>
+							<th>Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="u, c : ${allusers}"
+							style="background: rgba(255, 255, 255, 0.15); transition: all 0.3s ease; cursor: pointer;"
+							onmouseover="this.style.transform='scale(1.01)'; this.style.background='rgba(255,255,255,0.25)';"
+							onmouseout="this.style.transform='scale(1)'; this.style.background='rgba(255,255,255,0.15)';">
+
+							<td>[[${c.count}]]</td>
+
+							<td class="text-center position-relative">
+								<div class="img-container">
+									<img th:src="@{'/img/profile_img/' + ${u.profileImage}}"
+										class="product-img" alt="Profile Image"
+										onclick="togglePreview(this)">
+								</div>
+							</td>
+
+							<td>[[${u.name}]]</td>
+							<td>[[${u.email}]]</td>
+							<td>+91-[[${u.mobileNumber}]]</td>
+							<td>[[${u.address+', '+u.city+', '+u.state+', '+u.pincode}]]</td>
+
+							<!-- ✅ STATUS COLUMN -->
+							<td><span th:if="${u.isEnabled}" class="status-badge active">🟢
+									Active</span> <span th:if="${!u.isEnabled}"
+								class="status-badge inactive">🔴 Inactive</span></td>
+
+							<!-- ⚙️ ACTION COLUMN -->
+							<td><a th:if="${u.isEnabled}"
+								th:href="@{'/admin/updateUserAccountStatus?status=false&id=' + ${u.id}}"
+								class="btn-action deactivate">Deactivate</a> <a
+								th:if="${!u.isEnabled}"
+								th:href="@{'/admin/updateUserAccountStatus?status=true&id=' + ${u.id}}"
+								class="btn-action activate">Activate</a></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+
+	<!-- 🌈 Styles -->
+	<style>
+th, td {
+	vertical-align: middle;
+	text-align: center;
+	padding: 12px 10px;
+	color: #111;
+	font-weight: 500;
+}
+
+thead th {
+	background: linear-gradient(90deg, #00c6ff 0%, #0072ff 100%);
+	color: #fff;
+	font-weight: 600;
+}
+
+.table tbody tr:hover {
+	box-shadow: 0 5px 20px rgba(0, 114, 255, 0.2);
+	transform: translateY(-2px);
+}
+
+/* 🖼️ Profile Image */
+.img-container {
+	position: relative;
+	display: inline-block;
+	overflow: hidden;
+	width: 70px;
+	height: 70px;
+	border-radius: 10px;
+}
+
+.product-img {
+	width: 100%;
+	height: 100%;
+	border-radius: 10px;
+	transition: transform 0.3s ease;
+	cursor: pointer;
+	object-fit: cover;
+}
+
+/* 🟢 STATUS BADGES */
+.status-badge {
+	padding: 6px 12px;
+	border-radius: 20px;
+	font-size: 0.9rem;
+	font-weight: 600;
+	display: inline-block;
+	transition: all 0.3s ease;
+}
+
+.status-badge.active {
+	background: linear-gradient(90deg, #a8ff78, #78ffd6);
+	color: #064e3b;
+	box-shadow: 0 0 10px rgba(56, 239, 125, 0.4);
+}
+
+.status-badge.inactive {
+	background: linear-gradient(90deg, #ff9a9e, #fad0c4);
+	color: #6b0f1a;
+	box-shadow: 0 0 10px rgba(255, 138, 138, 0.4);
+}
+
+/* ⚙️ ACTION BUTTONS */
+.btn-action {
+	display: inline-block;
+	padding: 6px 14px;
+	font-weight: 600;
+	letter-spacing: 0.5px;
+	border-radius: 8px;
+	text-decoration: none;
+	color: white;
+	transition: all 0.3s ease;
+}
+
+.btn-action.activate {
+	background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+	box-shadow: 0 4px 12px rgba(67, 233, 123, 0.3);
+}
+
+.btn-action.activate:hover {
+	transform: scale(1.05);
+	box-shadow: 0 6px 18px rgba(67, 233, 123, 0.5);
+}
+
+.btn-action.deactivate {
+	background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+	box-shadow: 0 4px 12px rgba(255, 75, 43, 0.3);
+}
+
+.btn-action.deactivate:hover {
+	transform: scale(1.05);
+	box-shadow: 0 6px 18px rgba(255, 75, 43, 0.5);
+}
+
+/* 🖼️ Bottom-right popup preview */
+#imagePreview {
+	position: fixed;
+	bottom: 20px;
+	right: 20px;
+	width: 280px;
+	height: 280px;
+	border-radius: 15px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+	border: 2px solid rgba(255, 255, 255, 0.3);
+	background: rgba(255, 255, 255, 0.15);
+	backdrop-filter: blur(10px);
+	z-index: 9999;
+	opacity: 0;
+	transform: translateY(40px) scale(0.8);
+	transition: all 0.35s ease;
+	object-fit: cover;
+	display: none;
+}
+
+#imagePreview.active {
+	display: block;
+	opacity: 1;
+	transform: translateY(0) scale(1);
+	animation: fadeInUp 0.4s ease forwards;
+}
+
+#imagePreview.closing {
+	animation: fadeOutDown 0.4s ease forwards;
+}
+
+keyframes fadeInUp {from { opacity:0;
+	transform: translateY(40px) scale(0.8);
+}
+
+to {
+	opacity: 1;
+	transform: translateY(0) scale(1);
+}
+
+}
+
+keyframes fadeOutDown {from { opacity:1;
+	transform: translateY(0) scale(1);
+}
+
+to {
+	opacity: 0;
+	transform: translateY(40px) scale(0.8);
+}
+}
+</style>
+
+	<link rel="stylesheet"
+		href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+	<!-- 🖼️ Image Popup Script -->
+	<script>
+    let currentPreview = null;
+
+    function togglePreview(img) {
+      if (currentPreview && currentPreview.src === img.src && currentPreview.classList.contains("active")) {
+        currentPreview.classList.add("closing");
+        setTimeout(() => {
+          currentPreview.remove();
+          currentPreview = null;
+        }, 350);
+        return;
+      }
+
+      if (currentPreview) {
+        currentPreview.classList.add("closing");
+        setTimeout(() => currentPreview.remove(), 300);
+        currentPreview = null;
+      }
+
+      const preview = document.createElement("img");
+      preview.src = img.src;
+      preview.id = "imagePreview";
+      preview.classList.add("active");
+      document.body.appendChild(preview);
+      currentPreview = preview;
+
+      preview.addEventListener("click", () => {
+        preview.classList.add("closing");
+        setTimeout(() => {
+          preview.remove();
+          currentPreview = null;
+        }, 300);
+      });
+    }
+  </script>
+</section>
+</html>

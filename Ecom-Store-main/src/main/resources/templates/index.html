@@ -1,0 +1,374 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base :: layout(~{::section})}">
+<section>
+	<!-- 🌟 Hero Carousel -->
+	<div id="heroCarousel" class="carousel slide" data-bs-ride="carousel"
+		data-bs-interval="3000">
+		<!-- ✅ Logout Success -->
+		<!-- ✅ Login Success -->
+		<!-- ✅ Make sure you have this in your HTML head or before this block -->
+		<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+		<script
+			src="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"></script>
+		<th:block th:if="${param.loginSuccess}">
+
+		</th:block>
+		<th:block th:if="${wishlistaddedSUCCESS}">
+		<script>
+			document.addEventListener("DOMContentLoaded", function () {
+				Swal.fire({
+					icon: 'success',
+					title: 'Wishlist! Updated Successful ❤️',
+					background: '#fff0f6',
+					color: '#721c24',
+					showClass: {
+						popup: 'animate__animated animate__fadeInDown'
+					},
+					hideClass: {
+						popup: 'animate__animated animate__fadeOutUp'
+					}
+				});
+			});
+		</script>
+
+		</th:block>
+
+
+		<!-- Indicators -->
+		<div class="carousel-indicators">
+			<button type="button" data-bs-target="#heroCarousel"
+				data-bs-slide-to="0" class="active" aria-current="true"></button>
+			<button type="button" data-bs-target="#heroCarousel"
+				data-bs-slide-to="1"></button>
+			<button type="button" data-bs-target="#heroCarousel"
+				data-bs-slide-to="2"></button>
+			<button type="button" data-bs-target="#heroCarousel"
+				data-bs-slide-to="3"></button>
+		</div>
+		<!-- Slides -->
+		<div class="carousel-inner">
+			<div class="carousel-item active">
+				<img src="/img/ecom4.jpg" class="d-block w-100 slider-img"
+					alt="Slide 1">
+				<div
+					class="carousel-caption d-none d-md-block animate__animated animate__fadeInUp">
+					<h3>Smart Shopping Starts Here</h3>
+					<p>Exclusive deals on trending products!</p>
+				</div>
+			</div>
+			<div class="carousel-item">
+				<img src="/img/ecom5.jpg" class="d-block w-100 slider-img"
+					alt="Slide 2">
+				<div
+					class="carousel-caption d-none d-md-block animate__animated animate__fadeInUp">
+					<h3>Upgrade Your Style</h3>
+					<p>Shop the latest fashion & accessories</p>
+				</div>
+			</div>
+			<div class="carousel-item">
+				<img src="/img/ecom6.jpg" class="d-block w-100 slider-img"
+					alt="Slide 3">
+				<div
+					class="carousel-caption d-none d-md-block animate__animated animate__fadeInUp">
+					<h3>Top Electronics Deals</h3>
+					<p>Tech that powers your world</p>
+				</div>
+			</div>
+			<div class="carousel-item">
+				<img src="/img/ecom7.jpg" class="d-block w-100 slider-img"
+					alt="Slide 4">
+				<div
+					class="carousel-caption d-none d-md-block animate__animated animate__fadeInUp">
+					<h3>Home Essentials</h3>
+					<p>Everything you need for comfort</p>
+				</div>
+			</div>
+		</div>
+		<!-- Controls -->
+		<button class="carousel-control-prev" type="button"
+			data-bs-target="#heroCarousel" data-bs-slide="prev">
+			<span class="carousel-control-prev-icon" aria-hidden="true"></span>
+		</button>
+		<button class="carousel-control-next" type="button"
+			data-bs-target="#heroCarousel" data-bs-slide="next">
+			<span class="carousel-control-next-icon" aria-hidden="true"></span>
+		</button>
+	</div>
+	<!-- 🎨 Slider CSS -->
+	<style>
+.slider-img {
+	height: 600px;
+	object-fit: cover;
+	filter: brightness(0.85);
+	transition: transform 1.2s ease, filter 0.5s ease;
+}
+
+.carousel-item.active .slider-img {
+	transform: scale(1.05);
+	filter: brightness(1);
+}
+
+.carousel-caption {
+	bottom: 20%;
+	background: rgba(0, 0, 0, 0.45);
+	padding: 20px 35px;
+	border-radius: 12px;
+	backdrop-filter: blur(6px);
+}
+
+.carousel-caption h3 {
+	font-size: 2.2rem;
+	color: #fff;
+	font-weight: bold;
+}
+
+.carousel-caption p {
+	font-size: 1.1rem;
+	color: #f8f9fa;
+}
+</style>
+	<!-- 🛍️ Shop by Category Section -->
+	<section class="bg-light py-5 category-section">
+		<div class="container">
+			<p
+				class="text-center fs-3 fw-bold mb-4 text-primary animate__animated animate__fadeInDown">Shop
+				by Category</p>
+			<div class="row justify-content-center g-4">
+				<div
+					class="col-6 col-sm-4 col-md-2 text-center category-card animate__animated animate__zoomIn"
+					th:each="cat : ${categories}" th:if="${cat.active}">
+					<div class="category-item">
+						<a th:href="@{'/products?category=' + ${cat.id}}"
+							class="text-decoration-none text-dark">
+							<div class="category-img">
+								<img th:src="@{'/img/category_img/' + ${cat.imageName}}"
+									th:alt="${cat.name}">
+							</div>
+							<p class="mt-2 fw-semibold" th:text="${cat.name}">Category</p>
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	<style>
+.category-item {
+	transition: transform 0.4s ease, box-shadow 0.3s ease;
+	cursor: pointer;
+}
+
+.category-img {
+	width: 120px;
+	height: 120px;
+	border-radius: 50%;
+	overflow: hidden;
+	margin: 0 auto;
+	background: radial-gradient(circle at 30% 30%, #fff9c4, #ffd700, #b8860b);
+	box-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 0 25px
+		rgba(255, 185, 0, 0.6), 0 10px 20px rgba(0, 0, 0, 0.2);
+	transition: all 0.4s ease;
+}
+
+.category-img:hover {
+	transform: scale(1.08) rotate(2deg);
+	box-shadow: 0 0 20px rgba(255, 223, 0, 0.9), 0 0 40px
+		rgba(255, 200, 0, 0.6), 0 15px 25px rgba(0, 0, 0, 0.25);
+}
+
+.category-img img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 50%;
+	filter: brightness(0.95);
+	transition: all 0.4s ease;
+}
+
+.category-img:hover img {
+	filter: brightness(1.05);
+}
+</style>
+	<!---------------------------------- 🆕 Latest Products Section -------------------------------------->
+	<section class="py-5 latest-products">
+		<div class="container">
+			<p
+				class="text-center fs-3 fw-bold mb-5 text-dark animate__animated animate__fadeInDown">
+				✨ Latest Trending Products</p>
+
+			<div th:each="entry : ${topProductsByCategory}">
+				<!-- Category Name -->
+				<h4 class="fw-bold text-center mb-4 text-primary"
+					th:text="${entry.key}">Category Name</h4>
+
+				<div class="row justify-content-center g-4">
+					<!-- Product Card -->
+					<div class="col-6 col-sm-4 col-md-3"
+						th:each="prod : ${entry.value}">
+						<div
+							class="card product-card border-0 h-100 animate__animated animate__zoomIn">
+							<img th:src="@{'/img/product_img/' + ${prod.image}}"
+								class="card-img-top" th:alt="${prod.title}">
+							<div class="card-body text-center">
+								<h6 class="fw-semibold text-dark" th:text="${prod.title}">Product
+									Name</h6>
+								<p class="fw-bold text-primary"
+									th:text="'₹' + ${prod.discountPrice}">₹Price</p>
+								<div
+									class="d-flex justify-content-between align-items-center mt-3">
+
+									<!-- ❤️ Wishlist -->
+									<th:block th:if="${user == null}">
+										<a href="/signin" class="btn btn-outline-danger btn-sm"
+											title="Add to Wishlist"> <i class="fa-solid fa-heart"></i>
+										</a>
+									</th:block>
+									<th:block th:unless="${user == null}">
+										<a th:href="@{/user/wishlist/toggle(pid=${prod.id})}"
+											class="btn btn-sm"
+											th:classappend="${wishlistIds.contains(prod.id)} ? 'btn-danger' : 'btn-secondary'"
+
+											title="Add/Remove Wishlist"> <i class="fa-solid fa-heart"></i>
+										</a>
+									</th:block>
+
+									<!-- 👁️ View -->
+									<a th:href="@{'/details_products/' + ${prod.id}}"
+										class="btn btn-outline-secondary btn-sm" title="View Details">
+										<i class="fa-solid fa-eye"></i> View
+									</a>
+
+									<!-- 🛒 Add to Cart -->
+									<th:block th:if="${user == null}">
+										<a href="/signin" class="btn btn-outline-success btn-sm"
+											title="Add to Cart"> <i class="fa-solid fa-cart-shopping"></i>
+										</a>
+									</th:block>
+									<th:block th:unless="${user == null}">
+										<a th:href="@{/user/addCart(pid=${prod.id}, uid=${user.id})}"
+											class="btn btn-outline-success btn-sm" title="Add to Cart">
+											<i class="fa-solid fa-cart-shopping"></i>
+										</a>
+									</th:block>
+								</div>
+
+							</div>
+						</div>
+					</div>
+					<!-- End Product Card -->
+				</div>
+				<hr class="my-4">
+			</div>
+		</div>
+	</section>
+
+
+	<style>
+.product-card {
+	transition: transform 0.3s ease, box-shadow 0.4s ease;
+	border-radius: 12px;
+	background: #E5E7E9;
+}
+
+.product-card:hover {
+	transform: translateY(-5px);
+	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.product-img-wrapper {
+	position: relative;
+	overflow: hidden;
+	border-radius: 12px 12px 0 0;
+}
+
+.product-img-wrapper img {
+	height: 220px;
+	width: 100%;
+	object-fit: cover;
+	transition: transform 0.4s ease;
+}
+
+.product-card:hover img {
+	transform: scale(1.05);
+}
+
+.overlay {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 10px;
+	background: rgba(0, 0, 0, 0.5);
+	opacity: 0;
+	transition: opacity 0.3s ease;
+}
+
+.product-card:hover .overlay {
+	opacity: 1;
+}
+
+.wishlist-icon {
+	font-size: 1.2rem;
+	z-index: 2;
+	background: #fff;
+	padding: 5px 7px;
+	border-radius: 50%;
+}
+
+.view-btn, .add-cart-btn {
+	padding: 6px 12px;
+	font-size: 0.85rem;
+	border-radius: 25px;
+}
+
+.btn-danger .fa-heart {
+	transform: scale(1.05);
+}
+</style>
+
+	<link rel="stylesheet"
+		href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+	<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const flag = sessionStorage.getItem("loginSuccessFlag");
+
+    if (flag === "true") {
+        sessionStorage.removeItem("loginSuccessFlag");
+
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top',
+            showConfirmButton: false,
+            timer: 2500,
+            background: '#e8f9f1',
+            color: '#155724',
+            customClass: { container: 'center-toast' },
+            showClass: { popup: 'animate__animated animate__fadeInDown' },
+            hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+        });
+
+        Toast.fire({
+            icon: 'success',
+            title: 'Welcome Back! 👋 You have logged in successfully.'
+        });
+    }
+});
+
+// Center the toast horizontally with CSS
+const style = document.createElement('style');
+style.textContent = `
+.center-toast {
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+`;
+document.head.appendChild(style);
+</script>
+
+</section>
+</html>

@@ -1,0 +1,347 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base :: layout(~{::section})}">
+<section>
+	<div class="container p-5 mt-5 mb-5 text-center"
+		style="background: rgba(255, 255, 255, 0.95); border-radius: 30px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25); backdrop-filter: blur(12px);">
+
+		<h1 class="fw-bold text-uppercase mb-5" th:text="${product.title}"
+			style="letter-spacing: 2px; color: #ff4b2b; text-shadow: 2px 2px 16px #ffd166, 0 0 10px #fff;"></h1>
+
+		<div class="row align-items-center text-start">
+			<div class="col-md-6 text-center">
+				<img th:src="@{'/img/product_img/' + ${product.image}}"
+					width="370px" height="440px"
+					style="border-radius: 20px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); transition: transform 0.4s;"
+					onmouseover="this.style.transform='scale(1.07)';"
+					onmouseout="this.style.transform='scale(1)';">
+			</div>
+			<div class="col-md-6 mt-4">
+				<p class="text-dark fs-5">
+					<span class="fw-bold">Description :</span><br> <span
+						th:text="${product.description}"></span>
+				</p>
+				<p class="text-dark fs-5 mb-4">
+					<span class="fw-bold">Product Details:</span><br> Status : <span
+						class="badge bg-success shadow" th:if="${product.stock > 0}">
+						Available <span th:text="${product.stock}"></span>
+					</span> <span class="badge bg-warning shadow"
+						th:if="${product.stock == 0}">Out of Stock</span><br>
+					Category : <span th:text="${product.category}"></span><br>
+					Policy : 7 Days Replacement & Return
+				</p>
+				<p class="fs-4 fw-bold text-dark">
+					Price : &nbsp;<i class="fa-solid fa-indian-rupee-sign"></i> <span
+						th:text="${product.discountPrice}"></span> <span
+						class="fs-6 text-decoration-line-through text-secondary ms-2"
+						th:text="${product.price}"></span> <span
+						class="fs-6 text-success ms-2"
+						th:text="${product.discount + '% off'}"></span>
+				</p>
+				<th:block th:if="${product.stock > 0}">
+					<th:block th:if="${user==null}">
+						<a href="/signin"
+							class="btn fw-bold text-white col-md-12 mt-4 py-3 fs-5"
+							style="background: linear-gradient(135deg, #ff416c, #ff4b2b); border: none; border-radius: 12px; box-shadow: 0 7px 24px #ffd166;">
+							<i class="fas fa-cart-plus"></i> Add To Cart
+						</a>
+					</th:block>
+					<th:block th:unless="${user==null}">
+						<a th:href="@{'/user/addCart'(pid=${product.id}, uid=${user.id})}"
+							class="add-to-cart-btn btn fw-bold text-white col-md-12 mt-4 py-3 fs-5"
+							style="background: linear-gradient(135deg, #ff416c, #ff4b2b); border: none; border-radius: 12px; box-shadow: 0 7px 24px #ffd166;">
+							<i class="fas fa-cart-plus"></i> Add To Cart
+						</a>
+					</th:block>
+				</th:block>
+				<div th:block th:if="${product.stock == 0}">
+					<button class="btn btn-secondary fw-bold col-md-12 mt-4 py-3 fs-5"
+						disabled
+						style="border-radius: 12px; box-shadow: 0 7px 24px #ffd166;">
+						<i class="fas fa-cart-plus"></i> Out of Stock
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<style>
+.fullscreen-celebration {
+	position: fixed;
+	left: 0;
+	top: 0;
+	width: 100vw;
+	height: 100vh;
+	z-index: 99999;
+	pointer-events: none;
+	background: transparent;
+	overflow: hidden;
+}
+
+.confetti, .balloon, .sparkle, .rocket {
+	position: absolute;
+	will-change: transform, opacity;
+}
+
+
+
+.rocket {
+  width: 40px;
+  height: 60px;
+   background: url('https://cdn-icons-png.flaticon.com/512/891/891462.png') no-repeat center/contain; 
+ /*  background: url('https://cdn-icons-png.flaticon.com/512/1040/1040230.png') no-repeat center/contain; */
+  opacity: 0.95;
+}
+
+
+#success-popup {
+	position: fixed;
+	top: 60px;
+	left: 50%;
+	transform: translateX(-50%) scale(0.3) rotateX(90deg);
+	background: linear-gradient(135deg, #00eaa1, #0099ff, #ff4bd8);
+	background-size: 200% 200%;
+	color: white;
+	font-size: 2rem;
+	font-weight: 700;
+	padding: 20px 60px;
+	border-radius: 20px;
+	z-index: 100000;
+	opacity: 0;
+	text-align: center;
+	letter-spacing: 1px;
+	box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3), 0 0 25px rgba(255, 255, 255, 0.2);
+	backdrop-filter: blur(12px);
+	text-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+	animation: shimmerGradient 3s infinite linear;
+}
+
+@keyframes shimmerGradient {
+	0% { background-position: 0% 50%; }
+	50% { background-position: 100% 50%; }
+	100% { background-position: 0% 50%; }
+}
+
+#success-popup.show {
+	animation: popupShow 1.4s cubic-bezier(0.25, 1, 0.3, 1) forwards;
+}
+
+#success-popup.hide {
+	animation: popupHide 1s ease forwards;
+}
+
+@keyframes popupShow {
+	0% {
+		opacity: 0;
+		transform: translateX(-50%) translateY(-30px) scale(0.6) rotateX(80deg);
+		filter: blur(8px);
+	}
+	60% {
+		opacity: 1;
+		transform: translateX(-50%) translateY(0) scale(1.05) rotateX(0deg);
+		filter: blur(0);
+	}
+	100% {
+		opacity: 1;
+		transform: translateX(-50%) translateY(0) scale(1) rotateX(0deg);
+	}
+}
+
+@keyframes popupHide {
+	0% {
+		opacity: 1;
+		transform: translateX(-50%) translateY(0) scale(1);
+	}
+	100% {
+		opacity: 0;
+		transform: translateX(-50%) translateY(-40px) scale(0.9) rotateX(30deg);
+		filter: blur(6px);
+	}
+}
+
+</style>
+
+	<script>
+(function () {
+  function randomBetween(a, b) { return a + Math.random() * (b - a); }
+
+    function createConfetti(parent, w, h) {
+        const colors = ['#ff4b2b', '#ff416c', '#ffd166', '#06d6a0', '#1b9aaa', '#f72585'];
+        for (let i = 0; i < 50; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        c.style.left = randomBetween(0, w-18) + 'px';
+        c.style.top = randomBetween(0, h-18) + 'px';
+        parent.appendChild(c);
+        const angle = randomBetween(0, 2 * Math.PI);
+        const distance = randomBetween(h/4, h/2);
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+        c.animate([
+            { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px) rotate(${randomBetween(360,720)}deg)`, opacity: 0 }
+        ], { duration: randomBetween(1200, 2000), delay: randomBetween(0, 400), fill: 'forwards' });
+        }
+    }
+
+  function createBalloons(parent, w, h) {
+    for (let i = 0; i < 10; i++) {
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.left = randomBetween(0, w-40) + 'px';
+      b.style.top = (h+60) + 'px';
+      parent.appendChild(b);
+      b.animate([
+        { transform: 'scale(1)', opacity: 1 },
+        { transform: `translateY(-${h+120}px) scale(1.1)`, opacity: 0.1 }
+      ], { duration: randomBetween(1800, 2600), delay: randomBetween(0, 400), fill: 'forwards', easing: 'cubic-bezier(.22,.9,.27,1)' });
+    }
+  }
+
+  function createSparkles(parent, w, h) {
+    for (let i = 0; i < 30; i++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.style.left = randomBetween(0, w-16) + 'px';
+      s.style.top = randomBetween(0, h-16) + 'px';
+      parent.appendChild(s);
+      s.animate([
+        { opacity: 0.8, transform: 'scale(1)' },
+        { opacity: 0, transform: 'scale(0.2)' }
+      ], { duration: randomBetween(900, 1600), delay: randomBetween(0, 400), fill: 'forwards' });
+    }
+  }
+
+  // 🚀 Rockets flying from cart
+ function createRockets(parent, w, h) {
+  const cartIcon = document.getElementById("cartIcon");
+  if (!cartIcon) return;
+
+  const cartRect = cartIcon.getBoundingClientRect();
+  const targetX = cartRect.left + cartRect.width / 2;
+  const targetY = cartRect.top + cartRect.height / 2;
+
+  for (let i = 0; i < 1; i++) {
+    const r = document.createElement('div');
+    r.className = 'rocket';
+
+    // Start from random position near center or button
+    const startX = w / 2 + randomBetween(-80, 80);
+    const startY = h / 2 + randomBetween(-60, 60);
+
+    r.style.left = startX + 'px';
+    r.style.top = startY + 'px';
+    document.body.appendChild(r);
+
+    const deltaX = targetX - startX;
+    const deltaY = targetY - startY;
+
+    r.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${deltaX}px, ${deltaY}px) scale(1.2)`, opacity: 4 }
+    ], {
+      duration: randomBetween(1000, 1800),
+      fill: 'forwards',
+      easing: 'cubic-bezier(.25,.9,.3,1)'
+    });
+
+    setTimeout(() => r.remove(), 3700);
+  }
+}
+
+  function showSuccessPopup() {
+    let popup = document.getElementById('success-popup');
+    if (!popup) {
+      popup = document.createElement('div');
+      popup.id = 'success-popup';
+      popup.innerHTML = 'Added Successfully! <span style="font-size:1.5rem;">🎉</span>';
+      document.body.appendChild(popup);
+    }
+    popup.classList.add('show');
+    popup.classList.remove('hide');
+    setTimeout(() => {
+      popup.classList.add('hide');
+      popup.classList.remove('show');
+    }, 1600);
+  }
+
+  function fullscreenCelebration(cb) {
+	  const w = window.innerWidth, h = window.innerHeight;
+	  const fs = document.createElement('div');
+	  fs.className = 'fullscreen-celebration';
+	  document.body.appendChild(fs);
+
+	  createConfetti(fs, w, h);
+	  createBalloons(fs, w, h);
+	  createSparkles(fs, w, h);
+	  createRockets(fs, w, h);
+
+	  try {
+	    const audio = new Audio('https://cdn.pixabay.com/audio/2023/03/22/audio_d5a1b2c7cc.mp3');
+	    audio.volume = 0.3;
+	    audio.play();
+	  } catch (e) {}
+
+	  // ⏳ Remove celebration visuals after 2s
+	  setTimeout(() => {
+	    fs.remove();
+
+	    // ⏱ Delay popup by 500ms
+	    setTimeout(() => {
+	      showSuccessPopup();
+
+	      // ⏳ Delay redirect after popup shows
+	      setTimeout(cb, 2200);
+	    }, 100); // Delay before showing popup
+	  }, 100);
+	}
+
+
+  function updateCartCount(newCount) {
+    const el = document.getElementById('cartCount');
+    if (el) el.textContent = newCount;
+  }
+
+  function init() {
+    document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+      let cooldown = false;
+
+      btn.addEventListener('click', ev => {
+    	  ev.preventDefault();
+
+    	  if (cooldown) return;
+
+    	  cooldown = true;
+    	  btn.style.opacity = '0.6';
+    	  btn.style.pointerEvents = 'none';
+    	  setTimeout(() => {
+    	    cooldown = false;
+    	    btn.style.opacity = '1';
+    	    btn.style.pointerEvents = 'auto';
+    	  }, 4000);
+
+    	  const href = btn.getAttribute('href');
+
+    	  // 🟢 Update cart count immediately for better UX
+    	  const countEl = document.getElementById("cartCount");
+    	  if (countEl) {
+    	    countEl.textContent = parseInt(countEl.textContent || "0");
+    	    countEl.style.animation = "popIn 0.4s ease";
+    	    setTimeout(() => (countEl.style.animation = ""), 400);
+    	  }
+
+    	  // 🎉 Continue with animation and delayed redirect
+    	  fullscreenCelebration(() => {
+    	    window.location.href = href;
+    	  });
+    	});
+
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+
+</section>
+</html>

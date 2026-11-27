@@ -1,0 +1,119 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base :: layout(~{::section})}">
+
+<section>
+	<div class="container-fluid"
+		style="display: flex; justify-content: center; align-items: flex-start; gap: 30px; padding: 40px; margin-top: 0;">
+
+		<!-- ✅ Category Delete Success -->
+		<th:block th:if="${deletecategorysuccessMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                position: 'top',
+                icon: 'success',
+                title: 'Deleted!',
+                text: '[[${deletecategorysuccessMsg}]]',
+                showConfirmButton: false,
+                timer: 2000,
+                background: '#e8f9f1',
+                color: '#155724',
+                toast: true,
+                showClass: { popup: 'animate__animated animate__fadeInDown' },
+                hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+            });
+        });
+    </script>
+		</th:block>
+
+		<!-- ❌ Category Delete Failed -->
+		<th:block th:if="${deletecategoryerrorMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+            Swal.fire({
+                position: 'top',
+                icon: 'error',
+                title: 'Oops!',
+                text: '[[${deletecategoryerrorMsg}]]',
+                showConfirmButton: false,
+                timer: 2000,
+                background: '#fdecea',
+                color: '#721c24',
+                toast: true,
+                showClass: { popup: 'animate__animated animate__fadeInDown' },
+                hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+            });
+        });
+    </script>
+		</th:block>
+
+		
+
+		<!-- ✅ Left Add Category Form -->
+		<div class="col-md-3"
+			style="position: sticky; top: 20px; flex: 0 0 30%; background: #fff; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); padding: 20px; height: fit-content;">
+
+
+
+			<div
+				style="text-align: center; font-size: 20px; font-weight: 600; color: white; margin-bottom: 20px; background-color: #0D6EFD; padding: 10px; border-radius: 6px;">
+				Edit Category</div>
+
+			<form action="/admin/updateCategory" method="post"
+				enctype="multipart/form-data">
+				<input type="hidden" name="id"
+                    th:value="${editcategory.id}">
+				<div style="margin-bottom: 15px;">
+					<label>Enter Category</label> <input type="text" name="name"
+						th:value="${editcategory.name}" required
+						style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
+				</div>
+
+				<div style="margin-bottom: 15px;">
+					<label>Status</label>
+					<div style="margin-top: 5px;">
+						<label><input type="radio" name="active" value="true"
+							th:checked="${editcategory.active==true}"> Active</label><br>
+						<label><input type="radio" name="active" value="false"
+							th:checked="${editcategory.active==false}"> Inactive</label>
+					</div>
+				</div>
+
+				<div style="margin-bottom: 15px;">
+					<label>Upload Image</label> <input type="file" name="file"
+						style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc;">
+				</div>
+				<img th:src="@{'/img/category_img/'+${editcategory.imageName}}" width="100px"
+					height="100px">
+				<button type="submit"
+					style="width: 100%; background-color: #0d6efd; color: white; border: none; border-radius: 6px; padding: 10px;">
+					Update</button>
+			</form>
+		</div>
+
+
+
+		<!-- ⚡ Inline JS Animation -->
+		<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const msg = document.getElementById("popupMsg");
+    if (msg) {
+        // fade + slide down
+        setTimeout(() => {
+            msg.style.opacity = "1";
+            msg.style.transform = "translateX(-50%) scale(1)";
+        }, 100);
+
+        // stay visible for 3s
+        setTimeout(() => {
+            msg.style.opacity = "0";
+            msg.style.transform = "translateX(-50%) scale(0.9)";
+        }, 3000);
+
+        // remove after fade out
+        setTimeout(() => msg.remove(), 3800);
+    }
+});
+</script>
+</section>
+</html>

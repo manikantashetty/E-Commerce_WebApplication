@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base :: layout(~{::section})}">
+
+<section
+	style="min-height: 100vh; background: #f4f6f8; padding: 60px 0;">
+
+	<!-- 🌈 SweetAlert2 + Animations -->
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<link rel="stylesheet"
+		href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+	<style>
+.table-wrapper {
+	background: #fff;
+	border-radius: 10px;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+	padding: 30px;
+	animation: fadeIn 0.5s ease-in-out;
+}
+
+keyframes fadeIn {from { opacity:0;
+	transform: translateY(15px);
+}
+
+to {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+}
+h3.section-title {
+	font-weight: 600;
+	font-size: 1.5rem;
+	color: #333;
+	margin-bottom: 25px;
+	text-align: center;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: center;
+	font-size: 0.95rem;
+}
+
+thead {
+	background: #1f3c88;
+	color: #fff;
+}
+
+th, td {
+	padding: 12px 15px;
+	border-bottom: 1px solid #e0e0e0;
+}
+
+tr:hover td {
+	background: #f8f9fa;
+	transition: 0.2s;
+}
+
+.btn-cancel {
+	background: #dc3545;
+	color: #fff;
+	border: none;
+	padding: 5px 12px;
+	border-radius: 6px;
+	font-size: 0.85rem;
+	font-weight: 500;
+	transition: all 0.2s ease;
+	text-decoration: none;
+}
+
+.btn-cancel:hover {
+	background: #bb2d3b;
+	transform: translateY(-1px);
+}
+
+.status {
+	font-weight: 600;
+}
+
+.status.Delivered {
+	color: #198754;
+}
+
+.status.Cancelled {
+	color: #dc3545;
+}
+
+.status.Pending {
+	color: #ffc107;
+}
+</style>
+
+	<!-- ✅ Success Toast -->
+	<th:block th:if="${updateOrderSuccessMsg}">
+		<script>
+			document.addEventListener("DOMContentLoaded", function () {
+				Swal.fire({
+					icon: 'success',
+					title: 'Success',
+					text: '[[${updateOrderSuccessMsg}]]',
+					showConfirmButton: false,
+					timer: 2000,
+					background: '#fff',
+					color: '#222',
+					toast: true,
+					position: 'top-end',
+					showClass: { popup: 'animate__animated animate__fadeInDown' },
+					hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+				});
+			});
+		</script>
+	</th:block>
+
+	<!-- ❌ Error Toast -->
+	<th:block th:if="${updateOrderErrorMsg}">
+		<script>
+			document.addEventListener("DOMContentLoaded", function () {
+				Swal.fire({
+					icon: 'error',
+					title: 'Failed',
+					text: '[[${updateOrderErrorMsg}]]',
+					background: '#fff',
+					color: '#222',
+					confirmButtonColor: '#dc3545',
+					toast: true,
+					position: 'top-end',
+					showClass: { popup: 'animate__animated animate__fadeInDown' },
+					hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+				});
+			});
+		</script>
+	</th:block>
+
+	<!-- 🧾 My Orders -->
+	<div class="container">
+		<div class="row justify-content-center">
+			<div class="col-md-10 table-wrapper">
+				<h3 class="section-title">My Orders</h3>
+
+				<table>
+					<thead>
+						<tr>
+							<th>Order ID</th>
+							<th>Date</th>
+							<th>Product</th>
+							<th>Qty</th>
+							<th>Total</th>
+							<th>Payment Mode</th>
+							<th>Payment Status</th>
+
+							<th>Status</th>
+							<th>Action</th>
+						</tr>
+					</thead>
+
+					<tbody>
+						<tr th:each="o : ${orders}">
+							<td>[[${o.orderId}]]</td>
+							<td>[[${o.orderDate}]]</td>
+							<td>[[${o.product.title}]]</td>
+							<td>[[${o.quantity}]]</td>
+							<td>₹[[${o.price}]] × [[${o.quantity}]] = <strong>₹[[${o.price
+									* o.quantity}]]</strong></td>
+							<td>[[${o.paymentMode}]]</td>
+							<td><span th:text="${o.paymentStatus}"
+								th:classappend="${o.paymentStatus == 'PAID'} ? 'text-primary fw-bold' :
+                        (${o.paymentStatus == 'REFUNDED'} ? 'text-success fw-bold' : 'text-muted fw-bold')">
+							</span></td>
+
+							<td class="status [[${o.status}]]">[[${o.status}]]</td>
+
+							<td
+								th:if="${o.status!='Cancelled' and o.status!='Delivered' and o.status!='Out for Delivery'}">
+
+								<a href="#" class="btn-cancel"
+								th:onclick="'confirmCancel(' + ${o.id} + ');return false;'">
+									Cancel </a>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+
+			</div>
+		</div>
+	</div>
+
+	<!-- ⚙️ SweetAlert Cancel Confirmation -->
+	<script th:inline="javascript">
+	function confirmCancel(orderId) {
+		Swal.fire({
+			title: 'Cancel Order?',
+			text: 'Do you really want to cancel this order?',
+			icon: 'warning',
+			showCancelButton: true,
+			confirmButtonColor: '#dc3545',
+			cancelButtonColor: '#6c757d',
+			confirmButtonText: 'Yes, cancel it',
+			cancelButtonText: 'No',
+			background: '#fff',
+			color: '#222',
+			showClass: { popup: 'animate__animated animate__fadeInDown' },
+			hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+		}).then(async (result) => {
+			if (result.isConfirmed) {
+				// 🕓 Show 5-second loading animation
+				Swal.fire({
+					title: 'Processing...',
+					html: 'Cancelling your order and sending confirmation email.<br><b>Please wait ~5 seconds</b>',
+					allowOutsideClick: false,
+					didOpen: () => Swal.showLoading()
+				});
+
+				// Simulate email sending delay (5 seconds)
+				await new Promise(resolve => setTimeout(resolve, 5000));
+
+				// Redirect to cancellation endpoint
+				window.location.href = '/user/update-status?id=' + orderId + '&st=6';
+			}
+		});
+	}
+	</script>
+
+</section>
+</html>

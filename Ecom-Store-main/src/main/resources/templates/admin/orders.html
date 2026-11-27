@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base :: layout(~{::section})}">
+
+<section
+	style="min-height: 100vh; background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%); padding: 0px 0;">
+
+	<!-- 🌈 External Libraries -->
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<link rel="stylesheet"
+		href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+	<link rel="stylesheet"
+		href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+	<style>
+/* 🌟 Table Wrapper */
+.table-wrapper {
+	background: rgba(255, 255, 255, 0.15);
+	backdrop-filter: blur(12px);
+	border-radius: 20px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+	padding: 35px;
+	max-width: 98vw;
+	overflow-x: auto;
+	margin: 0 auto;
+	animation: fadeIn 0.6s ease-in-out;
+}
+
+
+keyframes fadeIn {from { opacity:0;
+	transform: translateY(20px);
+}
+
+to {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+}
+
+/* ✨ Title */
+h3.section-title {
+	font-weight: 700;
+	font-size: 1.8rem;
+	color: #1f3c88;
+	margin-bottom: 25px;
+	text-align: center;
+	text-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* 🔙 Back Button */
+.back-btn {
+	position: absolute;
+	top: 165px;
+	left: 30px;
+	background: linear-gradient(135deg, #009ffd, #1f3c88);
+	color: white;
+	padding: 10px 20px;
+	border: none;
+	border-radius: 25px;
+	font-weight: 600;
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+	cursor: pointer;
+	transition: all 0.3s ease;
+	text-decoration: none;
+}
+
+.back-btn:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 18px rgba(0, 159, 253, 0.4);
+}
+
+/* 🔍 Search Bar */
+.search-form {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	margin-bottom: 25px;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.search-input {
+	width: 300px;
+	padding: 10px 15px;
+	border-radius: 25px;
+	border: 2px solid #009ffd;
+	outline: none;
+	font-size: 0.95rem;
+	transition: 0.3s;
+	box-shadow: 0 3px 10px rgba(0, 159, 253, 0.15);
+}
+
+.search-input:focus {
+	box-shadow: 0 5px 20px rgba(0, 159, 253, 0.3);
+	transform: scale(1.03);
+}
+
+.search-btn {
+	background: linear-gradient(135deg, #1f3c88, #009ffd);
+	color: white;
+	border: none;
+	padding: 10px 18px;
+	border-radius: 25px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	box-shadow: 0 3px 10px rgba(31, 60, 136, 0.3);
+}
+
+.search-btn:hover {
+	transform: scale(1.05);
+	box-shadow: 0 5px 20px rgba(0, 159, 253, 0.5);
+}
+
+/* 📋 Table */
+.table-container {
+	max-height: 550px;
+	overflow-y: auto;
+	border-radius: 15px;
+	scrollbar-width: thin;
+}
+
+.table {
+	width: 1800px;
+	border-collapse: collapse;
+	font-size: 0.95rem;
+	border-radius: 10px;
+	overflow: hidden;
+}
+
+/* ✅ Sticky Header with gradient */
+thead {
+	background: linear-gradient(135deg, #0d47a1, #1976d2);
+	color: #ffffff;
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	text-transform: uppercase;
+}
+
+th, td {
+	padding: 14px 18px;
+	text-align: center;
+	vertical-align: middle;
+	border-bottom: 1px solid #e0e0e0;
+}
+
+tbody tr:hover td {
+	background: rgba(0, 159, 253, 0.07);
+	transition: 0.2s ease;
+}
+
+/* 🎨 Buttons */
+.btn-cancel {
+	background: linear-gradient(90deg, #ff4b2b 0%, #ff416c 100%);
+	color: #fff;
+	border: none;
+	padding: 6px 14px;
+	border-radius: 6px;
+	font-size: 0.85rem;
+	font-weight: 600;
+	transition: all 0.25s ease;
+	box-shadow: 0 3px 8px rgba(255, 65, 108, 0.3);
+}
+
+.btn-cancel:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 15px rgba(255, 65, 108, 0.4);
+}
+
+/* 🏷️ Status */
+.status {
+	font-weight: 700;
+	padding: 6px 10px;
+	border-radius: 8px;
+	font-size: 0.85rem;
+}
+
+.status.Delivered {
+	background: #d4edda;
+	color: #198754;
+}
+
+.status.Cancelled {
+	background: #f8d7da;
+	color: #dc3545;
+}
+
+.status.Pending {
+	background: #fff3cd;
+	color: #856404;
+}
+
+/* 🖼️ Profile Image */
+.img-container {
+	display: inline-block;
+	width: 45px;
+	height: 45px;
+	border-radius: 50%;
+	overflow: hidden;
+	cursor: pointer;
+	transition: transform 0.3s ease;
+	position: relative;
+}
+
+.img-container img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 50%;
+}
+
+.img-container:hover {
+	transform: scale(1.05);
+}
+
+/* 🖼️ Enlarged Preview */
+.img-preview {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 300px;
+	height: 300px;
+	border-radius: 15px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+	z-index: 9999;
+	animation: fadeIn 0.3s ease;
+	object-fit: cover;
+	display: none;
+	border: 4px solid white;
+}
+
+/* 💫 Scrollbar */
+.table-container::-webkit-scrollbar {
+	height: 8px;
+	width: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+	background: rgba(200, 200, 255, 0.2);
+	border-radius: 10px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+	background: linear-gradient(180deg, #009ffd, #1f3c88);
+	border-radius: 10px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+	background: linear-gradient(180deg, #007bff, #162f6a);
+}
+</style>
+
+	<!-- ✅ Sweet Alerts -->
+	<script>
+	const SwalOrderPopup = Swal.mixin({
+		customClass: { popup: 'animate__animated animate__fadeInDown' },
+		timerProgressBar: true
+	});
+	</script>
+
+	<!-- ✅ Success / Error Toast Messages -->
+	<th:block th:if="${updateOrderSuccessMsg}">
+		<script>
+		document.addEventListener("DOMContentLoaded", () => {
+			SwalOrderPopup.fire({
+				icon: 'success',
+				title: 'Success!',
+				text: '[[${updateOrderSuccessMsg}]]',
+				showConfirmButton: false,
+				timer: 2000,
+				toast: true,
+				position: 'top-end',
+				background: 'linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%)',
+				color: '#155724'
+			});
+		});
+		</script>
+	</th:block>
+
+	<th:block th:if="${updateOrderErrorMsg}">
+		<script>
+		document.addEventListener("DOMContentLoaded", () => {
+			SwalOrderPopup.fire({
+				icon: 'error',
+				title: 'Error!',
+				text: '[[${updateOrderErrorMsg}]]',
+				toast: true,
+				position: 'top-end',
+				background: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+				color: '#721c24'
+			});
+		});
+		</script>
+	</th:block>
+
+	<!-- 🧾 Orders Table -->
+	<div class="container table-wrapper">
+		<h3 class="section-title">My Orders</h3>
+
+		<!-- 🔍 Search -->
+		<form class="search-form" onsubmit="return false;">
+			<input type="text" id="orderSearchBar" class="search-input"
+				placeholder="Search orders by Product, Date, Status...">
+			<button type="submit" class="search-btn" onclick="filterOrders()">
+				<i class="fa-solid fa-search"></i>
+			</button>
+			<div style="position: absolute; left: 30px;">
+				<button type="button" class="search-btn">
+					<a href="/admin/index" style="color: white; text-decoration: none;">
+						<i class="fa-solid fa-arrow-left me-2"></i>Back
+					</a>
+				</button>
+			</div>
+		</form>
+
+		<div class="table-container">
+			<table class="table text-center align-middle mb-0" id="orderTable">
+				<thead>
+					<tr>
+						<th>User</th>
+						<th>Order ID</th>
+						<th>Delivery Details</th>
+						<th>Date</th>
+						<th>Product</th>
+						<th>Quantity</th>
+						<th>Price</th>
+						<th>Total</th>
+						<th>Payment Mode</th>
+						<th>Status</th>
+						<th>Payment Status</th>
+						<th>Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					<!-- ✅ Thymeleaf Order Loop -->
+					<tr th:each="o : ${orders}">
+						<td>
+							<div class="img-container" onclick="togglePreview(this)">
+								<img th:src="@{'/img/profile_img/' + ${o.user.profileImage}}"
+									alt="User Image">
+							</div>
+							<br>
+						<small>Uid: [[${o.user.id}]]</small>
+						</td>
+						<td>[[${o.orderId}]]</td>
+						<td>Name: [[${o.orderAddress.firstName}]]
+							[[${o.orderAddress.lastName}]]<br> Email:
+							[[${o.orderAddress.email}]]<br> Mob:
+							[[${o.orderAddress.mobileNo}]]<br> Address:
+							[[${o.orderAddress.address}]], [[${o.orderAddress.city}]],
+							[[${o.orderAddress.state}]], [[${o.orderAddress.pincode}]]
+						</td>
+						<td>[[${o.orderDate}]]</td>
+						<td>[[${o.product.title}]]</td>
+						<td>[[${o.quantity}]]</td>
+						<td>₹[[${o.price}]]</td>
+						<td><strong>₹[[${o.price * o.quantity}]]</strong></td>
+						<td>[[${o.paymentMode}]]</td>
+						<td><span class="status [[${o.status}]]">[[${o.status}]]</span></td>
+						<td>
+  <span th:text="${o.paymentStatus}"
+        th:classappend="${o.paymentStatus == 'PAID'} ? 'text-primary fw-bold' :
+                        (${o.paymentStatus == 'REFUNDED'} ? 'text-success fw-bold' : 'text-muted fw-bold')">
+  </span>
+</td>
+
+
+						<th:block
+							th:unless="${o.status == 'Cancelled' || o.status == 'Delivered'}">
+							<td>
+								<form class="updateForm" action="/admin/update-order-status"
+									method="post">
+									<div class="row">
+										<div class="col">
+											<select class="form-control" name="st">
+												<option>---select---</option>
+												<option value="1">In Progress</option>
+												<option value="2">Order Received</option>
+												<option value="3">Product Packed</option>
+												<option value="4">Out for Delivery</option>
+												<option value="5">Delivered</option>
+												<option value="6">Cancelled</option>
+											</select>
+										</div>
+										<input type="hidden" name="id" th:value="${o.id}" />
+										<div class="col">
+											<button type="submit" class="btn btn-sm"
+												style="background: linear-gradient(135deg, #1b5e20, #66bb6a); color: #fff; font-weight: 600; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);">Update</button>
+										</div>
+									</div>
+								</form>
+							</td>
+						</th:block>
+
+						<th:block
+							th:if="${o.status == 'Cancelled' || o.status == 'Delivered'}">
+							<td>
+								<button class="btn btn-sm"
+									style="background: linear-gradient(135deg, #bdbdbd, #9e9e9e); color: #fff; font-weight: 600;"
+									disabled>Update</button>
+							</td>
+						</th:block>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<!-- 🖼️ Image Preview -->
+	<img id="imgPreview" class="img-preview" />
+
+	<!-- 💡 JS -->
+	<script th:inline="javascript">
+	function togglePreview(el) {
+		const img = el.querySelector('img');
+		const preview = document.getElementById('imgPreview');
+		if (preview.style.display === 'block' && preview.src === img.src) {
+			preview.style.display = 'none';
+		} else {
+			preview.src = img.src;
+			preview.style.display = 'block';
+		}
+	}
+
+	document.getElementById('imgPreview').addEventListener('click', () => {
+		document.getElementById('imgPreview').style.display = 'none';
+	});
+
+	function filterOrders() {
+		const searchValue = document.getElementById('orderSearchBar').value.toLowerCase();
+		const rows = document.querySelectorAll('#orderTable tbody tr');
+		rows.forEach(row => {
+			const text = row.textContent.toLowerCase();
+			row.style.display = text.includes(searchValue) ? '' : 'none';
+		});
+	}
+
+	// ⚙️ Add 5-second SweetAlert Loading Animation for all Update buttons
+	document.addEventListener("DOMContentLoaded", () => {
+		document.querySelectorAll('.updateForm').forEach(form => {
+			form.addEventListener('submit', async function (e) {
+				e.preventDefault();
+
+				Swal.fire({
+					title: 'Processing...',
+					html: 'Please wait while we update and send confirmation email.<br><b>~5 seconds</b>',
+					allowOutsideClick: false,
+					didOpen: () => Swal.showLoading()
+				});
+
+				// Wait 5 seconds simulating mail delay
+				await new Promise(resolve => setTimeout(resolve, 5000));
+
+				this.submit();
+			});
+		});
+	});
+	</script>
+</section>
+</html>

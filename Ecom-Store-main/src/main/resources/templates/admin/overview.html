@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base :: layout(~{::section})}">
+<section
+	style="min-height: 100vh; background: linear-gradient(135deg, #e3f2fd, #bbdefb); padding: 40px 0;">
+
+	<!-- External Libraries -->
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<link rel="stylesheet"
+		href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+	<style>
+/* 🌟 Layout */
+.dashboard-container {
+	max-width: 95%;
+	margin: 0 auto;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 20px;
+}
+
+.summary-card {
+	background: white;
+	border-radius: 20px;
+	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+	padding: 25px;
+	text-align: center;
+	transition: all 0.3s ease;
+}
+
+.summary-card:hover {
+	transform: translateY(-4px);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.summary-card i {
+	font-size: 2.5rem;
+	margin-bottom: 15px;
+	color: #0d47a1;
+}
+
+.summary-card h3 {
+	font-size: 1rem;
+	font-weight: 700;
+	color: #1565c0;
+}
+
+.summary-card p {
+	font-size: 1.4rem;
+	font-weight: 600;
+	color: #0d47a1;
+}
+
+h2.section-title {
+	text-align: center;
+	color: #0d47a1;
+	font-weight: 800;
+	margin: 40px 0 20px;
+}
+
+.pie-grid {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 40px;
+}
+
+canvas {
+	max-width: 320px;
+	max-height: 320px;
+}
+
+.table-section {
+	width: 95%;
+	margin: 40px auto;
+	background: white;
+	padding: 25px;
+	border-radius: 20px;
+	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+th, td {
+	padding: 12px;
+	text-align: center;
+	border-bottom: 1px solid #e0e0e0;
+}
+
+th {
+	background: #1565c0;
+	color: white;
+	font-weight: 600;
+}
+
+tr:hover {
+	background: #e3f2fd;
+}
+.zoomable-img:hover {
+  transform: scale(1.08);
+  transition: transform 0.2s ease;
+}
+
+.image-modal {
+  display: none;
+  position: fixed;
+  z-index: 9999;
+  padding-top: 60px;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0,0,0,0.85);
+  backdrop-filter: blur(4px);
+}
+
+.image-modal img {
+  margin: auto;
+  display: block;
+  max-width: 40%;
+  max-height: 80%;
+  border-radius: 15px;
+  box-shadow: 0 0 25px rgba(255,255,255,0.3);
+  animation: zoomIn 0.3s ease;
+}
+
+.close-btn {
+  position: absolute;
+  top: 20px;
+  right: 45px;
+  color: white;
+  font-size: 40px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.close-btn:hover {
+  color: #ff5252;
+}
+
+@keyframes zoomIn {
+  from {transform: scale(0.5); opacity: 0;}
+  to {transform: scale(1); opacity: 1;}
+}
+</style>
+
+	<!-- 🏷️ Title -->
+	<div class="container mb-5">
+		<h1 class="text-center fw-bold text-primary mb-3">
+			<i class="fa-solid fa-chart-line me-2"></i>Business Overview
+			Dashboard
+		</h1>
+		<p class="text-center text-secondary mb-4">Your analytics summary
+			for performance, sales, and user growth trends.</p>
+	</div>
+
+	<!-- 📊 Summary Cards -->
+	<div class="dashboard-container">
+		<div class="summary-card">
+			<i class="fa-solid fa-users"></i>
+			<h3>Total Users</h3>
+			<p th:text="${totalUsers}">7</p>
+		</div>
+		<div class="summary-card">
+			<i class="fa-solid fa-box"></i>
+			<h3>Total Products</h3>
+			<p th:text="${totalProducts}">177</p>
+		</div>
+		<div class="summary-card">
+			<i class="fa-solid fa-truck-fast"></i>
+			<h3>Total Orders</h3>
+			<p th:text="${totalOrders}">22</p>
+		</div>
+		<div class="summary-card">
+			<i class="fa-solid fa-dollar-sign"></i>
+			<h3>Total Revenue</h3>
+			<p>
+				₹<span th:text="${totalRevenue}">109395</span>
+			</p>
+		</div>
+	</div>
+
+	<!-- 🥧 Pie Charts -->
+	<h2 class="section-title">📊 Key Metrics</h2>
+	<div class="pie-grid">
+		<!-- Users Registered (Month-wise) -->
+		<div>
+			<h5 class="text-center text-primary fw-bold mb-2">👥 Users
+				Registered (Last 6 Months)</h5>
+			<canvas id="userPie"></canvas>
+		</div>
+
+		<!-- Monthly Revenue -->
+		<div>
+			<h5 class="text-center text-primary fw-bold mb-2">💰 Monthly
+				Revenue (₹)</h5>
+			<canvas id="revenuePie"></canvas>
+		</div>
+
+		<!-- Order Status -->
+		<div>
+			<h5 class="text-center text-primary fw-bold mb-2">📦 Order
+				Status</h5>
+			<canvas id="orderPie"></canvas>
+		</div>
+
+		<!-- Category Sales -->
+		<div>
+			<h5 class="text-center text-primary fw-bold mb-2">🏷️ Category
+				Sales</h5>
+			<canvas id="categoryPie"></canvas>
+		</div>
+	</div>
+
+	<!-- 🏆 Top Selling Products -->
+<div class="table-section">
+  <h2 class="section-title">🏆 Top Selling Products</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Image</th>
+        <th>Product Name</th>
+        <th>Quantity Sold</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="prod, iter : ${topProducts}">
+        <!-- 🥇 Rank with Crowns -->
+        <td>
+          <span th:switch="${iter.index}">
+            <i th:case="0" class="fa-solid fa-crown" style="color:#FFD700; font-size:22px;" title="Gold"></i>
+            <i th:case="1" class="fa-solid fa-crown" style="color:#C0C0C0; font-size:22px;" title="Silver"></i>
+            <i th:case="2" class="fa-solid fa-crown" style="color:#CD7F32; font-size:22px;" title="Bronze"></i>
+            <span th:case="*">[[${iter.index + 1}]]</span>
+          </span>
+        </td>
+
+        <!-- 🖼️ Clickable Image -->
+        <td>
+          <img th:src="@{'/img/product_img/' + ${prod[2]}}"
+               alt="Product Image"
+               class="zoomable-img"
+               style="width: 55px; height: 55px; object-fit: cover; border-radius: 10px; cursor: pointer;"
+               onclick="enlargeImage(this)" />
+        </td>
+
+        <td th:text="${prod[0]}">Product Name</td>
+        <td th:text="${prod[1]}">10</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 🖼️ Modal for Enlarged Image -->
+<div id="imageModal" class="image-modal" onclick="closeModal()">
+  <span class="close-btn">&times;</span>
+  <img class="modal-content" id="modalImage" alt="Enlarged Product Image">
+</div>
+
+<!-- ✨ Styles for crowns & modal -->
+
+
+<!-- 🧠 JS for Modal -->
+<script>
+function enlargeImage(img) {
+  const modal = document.getElementById("imageModal");
+  const modalImg = document.getElementById("modalImage");
+  modal.style.display = "block";
+  modalImg.src = img.src;
+}
+
+function closeModal() {
+  document.getElementById("imageModal").style.display = "none";
+}
+</script>
+
+
+	<!-- 📦 Recent Orders -->
+	<div class="table-section">
+		<h2 class="section-title">🕒 Recent Orders</h2>
+		<table>
+			<thead>
+				<tr>
+					<th>Order ID</th>
+					<th>Date</th>
+					<th>Status</th>
+					<th>Amount (₹)</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="order : ${recentOrders}">
+					<td><code>[[${order[0]}]]</code></td>
+					<td>[[${order[1]}]]</td>
+					<td><span class="badge px-3 py-2 fs-6" th:text="${order[2]}"
+						th:classappend="${order[2]} == 'Delivered' ? ' bg-success' :
+                      (order[2] == 'Cancelled' ? ' bg-danger' :
+                      (order[2] == 'In Progress' ? ' bg-warning text-dark' :
+                      (order[2] == 'Out For Delivery' ? ' bg-info text-dark' :
+                      ' bg-secondary')))">
+					</span></td>
+					<td><strong>₹[[${order[3]}]]</strong></td>
+				</tr>
+				<tr th:if="${#lists.isEmpty(recentOrders)}">
+					<td colspan="4" class="text-muted">No recent orders available</td>
+				</tr>
+			</tbody>
+
+
+		</table>
+	</div>
+
+	<!-- JS for Charts -->
+	<script th:inline="javascript">
+	document.addEventListener("DOMContentLoaded", () => {
+
+		const palette = ["#0d47a1", "#1565c0", "#1e88e5", "#42a5f5", "#64b5f6", "#90caf9"];
+
+		// 🥧 Users Registered
+		new Chart(document.getElementById("userPie"), {
+			type: 'pie',
+			data: {
+				labels: /*[[${months}]]*/ ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
+				datasets: [{
+					data: /*[[${monthlyUsers}]]*/ [20, 35, 40, 50, 60, 70],
+					backgroundColor: palette
+				}]
+			},
+			options: {
+				plugins: { legend: { position: 'bottom' } }
+			}
+		});
+
+		// 🥧 Monthly Revenue
+		new Chart(document.getElementById("revenuePie"), {
+			type: 'pie',
+			data: {
+				labels: /*[[${months}]]*/ ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
+				datasets: [{
+					data: /*[[${monthlyRevenue}]]*/ [12000, 15000, 18000, 23000, 27000, 32000],
+					backgroundColor: palette.reverse()
+				}]
+			},
+			options: {
+				plugins: { legend: { position: 'bottom' } }
+			}
+		});
+
+		// 🥧 Order Status
+		new Chart(document.getElementById("orderPie"), {
+			type: 'pie',
+			data: {
+				labels: ["Pending", "In Progress", "Out For Delivery", "Delivered", "Cancelled"],
+				datasets: [{
+					data: /*[[${orderStatusCount}]]*/ [0, 7, 1, 10, 4],
+					backgroundColor: ["#ffca28", "#42a5f5", "#26c6da", "#66bb6a", "#ef5350"]
+				}]
+			},
+			options: { plugins: { legend: { position: 'bottom' } } }
+		});
+
+		// 🥧 Category Sales
+		new Chart(document.getElementById("categoryPie"), {
+			type: 'pie',
+			data: {
+				labels: /*[[${categoryNames}]]*/ ["Mobile Phones", "Beauty", "Electronics", "Shoes", "Cloths"],
+				datasets: [{
+					data: /*[[${categorySales}]]*/ [9, 5, 2, 1, 1],
+					backgroundColor: ["#42a5f5", "#ab47bc", "#26a69a", "#ff7043", "#ef5350"]
+				}]
+			},
+			options: { plugins: { legend: { position: 'bottom' } } }
+		});
+
+	});
+	</script>
+
+</section>
+</html>

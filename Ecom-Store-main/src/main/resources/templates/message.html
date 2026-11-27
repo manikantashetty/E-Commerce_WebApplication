@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: layout(~{::section})}">
+
+<section>
+
+    <!-- ✅ SweetAlert2 + Animate.css -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #e0ebff 0%, #f7f9ff 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ✨ Container animation */
+        .result-container {
+            max-width: 600px;
+            margin: 90px auto 280px auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 45px 35px;
+            text-align: center;
+            transform: scale(0.95);
+            opacity: 0;
+            animation: popIn 0.8s ease forwards;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: translateY(40px) scale(0.95);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ✅ Headings + subtle gradient text */
+        .result-container h2 {
+            background: linear-gradient(90deg, #3e64ff, #2a9df4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            animation: fadeSlideDown 1s ease forwards;
+        }
+
+        @keyframes fadeSlideDown {
+            0% { opacity: 0; transform: translateY(-20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-container p {
+            color: #555;
+            font-size: 15px;
+            margin-top: 10px;
+            opacity: 0;
+            animation: fadeIn 1.2s ease forwards;
+            animation-delay: 0.3s;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        /* 🎬 Interactive hover ripple on button */
+        .btn-home {
+            margin-top: 30px;
+            display: inline-block;
+            background: linear-gradient(90deg, #3e64ff, #2a9df4);
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-home:hover {
+            transform: translateY(-3px);
+        }
+
+        .btn-home::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.4);
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            transition: width 0.4s ease, height 0.4s ease, opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .btn-home:hover::after {
+            width: 220%;
+            height: 550%;
+            opacity: 0;
+        }
+
+        /* SweetAlert look tweak */
+        .swal2-popup {
+            border-radius: 14px !important;
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+
+    <!-- ✅ SweetAlert: Success -->
+    <th:block th:if="${resetpasswordSUCCESSmsg}">
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                Swal.fire({
+                    position: 'top',
+                    icon: 'success',
+                    title: 'Success!',
+                    text: '[[${resetpasswordSUCCESSmsg}]]',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    background: '#e8f9f1',
+                    color: '#155724',
+                    toast: true,
+                    showClass: { popup: 'animate__animated animate__fadeInDown' },
+                    hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+                });
+            });
+        </script>
+    </th:block>
+
+    <!-- ❌ SweetAlert: Error -->
+    <th:block th:if="${invalidtokenERRORmsg}">
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                Swal.fire({
+                    position: 'top',
+                    icon: 'error',
+                    title: 'Oops!',
+                    text: '[[${invalidtokenERRORmsg}]]',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    background: '#fdecea',
+                    color: '#721c24',
+                    toast: true,
+                    showClass: { popup: 'animate__animated animate__fadeInDown' },
+                    hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+                });
+            });
+        </script>
+    </th:block>
+
+    <!-- ✅ Main Content -->
+    <div class="result-container">
+        <h2 th:if="${resetpasswordSUCCESSmsg}" class="animate__animated animate__fadeInDown">
+            Password Reset Successful
+        </h2>
+        <p th:if="${resetpasswordSUCCESSmsg}">
+            Your password has been reset successfully. You can now log in with your new password.
+        </p>
+
+        <h2 th:if="${invalidtokenERRORmsg}" style="color:#e74c3c;"
+            class="animate__animated animate__fadeInDown">
+            Invalid or Expired Token
+        </h2>
+        <p th:if="${invalidtokenERRORmsg}">
+            Sorry, this password reset link is invalid or has expired. Please try requesting a new one.
+        </p>
+
+        <a th:href="@{/signin}" class="btn-home">Return to Login</a>
+    </div>
+
+    <!-- ✅ Preserve login flag -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("loginForm");
+            if (form) {
+                form.addEventListener("submit", () => {
+                    sessionStorage.setItem("loginSuccessFlag", "true");
+                });
+            }
+        });
+    </script>
+
+</section>
+</html>

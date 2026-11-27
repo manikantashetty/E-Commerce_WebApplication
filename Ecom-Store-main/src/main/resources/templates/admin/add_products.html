@@ -1,0 +1,150 @@
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+	th:replace="~{base :: layout(~{::section})}">
+
+<section class="d-flex justify-content-center align-items-center"
+	style="min-height: 100vh; background: linear-gradient(120deg, #00c6ff 0%, #0072ff 100%);">
+
+	<div class="col-md-6">
+
+		
+
+<!-- ✅ Product Delete Success -->
+		<th:block th:if="${addproductsuccessMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+          Swal.fire({
+            icon: 'success',
+            title: 'Product Deleted!',
+            text: '[[${addproductsuccessMsg}]]',
+            position: 'top',
+            background: 'linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%)',
+            color: '#155724',
+            showConfirmButton: false,
+            timer: 2200,
+            padding: '2em',
+            toast: true,
+            showClass: { popup: 'animate__animated animate__fadeInDown' },
+            hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+          });
+        });
+      </script>
+		</th:block>
+
+		<!-- ❌ Product Delete Failed -->
+		<th:block th:if="${addproducterrorMsg}">
+			<script>
+        document.addEventListener("DOMContentLoaded", function() {
+          Swal.fire({
+            icon: 'error',
+            title: 'Delete Failed!',
+            text: '[[${addproducterrorMsg}]]',
+            position: 'top',
+            background: 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+            color: '#721c24',
+            showConfirmButton: true,
+            confirmButtonColor: '#e74c3c',
+            toast: true,
+            padding: '2em',
+            showClass: { popup: 'animate__animated animate__fadeInDown' },
+            hideClass: { popup: 'animate__animated animate__fadeOutUp' }
+          });
+        });
+      </script>
+		</th:block>
+
+		<!-- 🌟 Add Product Card -->
+		<div class="card border-0 shadow-lg p-3"
+			style="border-radius: 20px; background: rgba(255, 255, 255, 0.95); transition: all 0.3s ease;"
+			onmouseover="this.style.transform='scale(1.02)'; this.style.boxShadow='0 15px 35px rgba(0,0,0,0.3)'"
+			onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 8px 25px rgba(0,0,0,0.2)'">
+
+			<div class="card-header text-center fs-4 fw-bold text-white"
+				style="background: linear-gradient(135deg, #007bff, #6610f2); border-top-left-radius: 20px; border-top-right-radius: 20px; letter-spacing: 1px;">
+				<i class="fa-solid fa-square-plus me-2"></i>Add Product
+			</div>
+
+			<div class="card-body p-4">
+				<form action="/admin/saveProduct" method="post" enctype="multipart/form-data">
+
+					<!-- Title -->
+					<div class="mb-3">
+						<label class="fw-semibold text-dark">Enter Title</label>
+						<input type="text" name="title" class="form-control" placeholder="Product Title"
+							style="border-radius: 10px; border: 1px solid #ccc; transition: all 0.3s ease;"
+							onfocus="this.style.boxShadow='0 0 8px rgba(13,110,253,0.5)';"
+							onblur="this.style.boxShadow='none';">
+					</div>
+
+					<!-- Description -->
+					<div class="mb-3">
+						<label class="fw-semibold text-dark">Enter Description</label>
+						<textarea name="description" rows="3" class="form-control"
+							placeholder="Product Description"
+							style="border-radius: 10px; border: 1px solid #ccc; transition: all 0.3s ease;"
+							onfocus="this.style.boxShadow='0 0 8px rgba(13,110,253,0.5)';"
+							onblur="this.style.boxShadow='none';"></textarea>
+					</div>
+
+					<!-- Status -->
+					<div class="mb-3">
+						<label class="fw-semibold text-dark">Status</label><br>
+						<label><input type="radio" name="active" value="true" checked> Active</label><br>
+						<label><input type="radio" name="active" value="false"> Inactive</label>
+					</div>
+
+					<!-- Category -->
+					<div class="mb-3">
+						<label class="fw-semibold text-dark">Category</label>
+						<select name="category" class="form-control"
+							style="border-radius: 10px; border: 1px solid #ccc; transition: all 0.3s ease;"
+							onfocus="this.style.boxShadow='0 0 8px rgba(13,110,253,0.5)';"
+							onblur="this.style.boxShadow='none';">
+							<option>-- select --</option>
+							<option th:each="c:${categorys}">[[${c.name}]]</option>
+						</select>
+					</div>
+
+					<!-- Price -->
+					<div class="mb-3">
+						<label class="fw-semibold text-dark">Enter Price</label>
+						<input name="price" type="number" class="form-control" placeholder="Enter Price"
+							style="border-radius: 10px; border: 1px solid #ccc; transition: all 0.3s ease;"
+							onfocus="this.style.boxShadow='0 0 8px rgba(13,110,253,0.5)';"
+							onblur="this.style.boxShadow='none';">
+					</div>
+
+					<div class="row">
+						<!-- Stock -->
+						<div class="col-md-6 mb-3">
+							<label class="fw-semibold text-dark">Enter Stock</label>
+							<input name="stock" type="text" class="form-control" placeholder="Enter Stock"
+								style="border-radius: 10px; border: 1px solid #ccc; transition: all 0.3s ease;"
+								onfocus="this.style.boxShadow='0 0 8px rgba(13,110,253,0.5)';"
+								onblur="this.style.boxShadow='none';">
+						</div>
+
+						<!-- Image Upload -->
+						<div class="col-md-6 mb-3">
+							<label class="fw-semibold text-dark">Upload Image</label>
+							<input name="file" type="file" class="form-control"
+								style="border-radius: 10px; border: 1px solid #ccc; transition: all 0.3s ease;"
+								onfocus="this.style.boxShadow='0 0 8px rgba(13,110,253,0.5)';"
+								onblur="this.style.boxShadow='none';">
+						</div>
+					</div>
+
+					<!-- Submit Button -->
+					<button class="btn btn-primary col-md-12 mt-3 py-2 fs-5 fw-bold"
+						style="border-radius: 10px; letter-spacing: 1px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); transition: all 0.3s ease;"
+						onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 8px 25px rgba(0,0,0,0.3)'"
+						onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.2)'">
+						<i class="fa-solid fa-paper-plane me-2"></i>Submit
+					</button>
+
+				</form>
+			</div>
+		</div>
+	</div>
+
+</section>
+</html>
